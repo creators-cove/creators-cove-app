@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Cove Paint Studio — Creator's Cove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito", system-ui, sans-serif; color: #17384a; background: linear-gradient(180deg, #8fe0f2 0%, #2a9db8 46%, #0d5a74 100%); min-height: 100vh; padding: 0 14px 44px; }
+  .cove-back-btn { display: inline-block; min-height: 48px; line-height: 48px; padding: 0 18px; margin: 12px 0 0; border-radius: 999px; background: #fff; color: #12303e; font-weight: 800; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-family: "Fredoka", sans-serif; color: #ffc93c; text-align: center; margin: 14px 0 2px; font-size: clamp(1.9rem, 8vw, 2.6rem); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .sub { text-align: center; color: #ffe9a8; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; margin: 0 0 16px; }
+  .card { background: rgba(255,248,234,.96); border-radius: 22px; padding: 16px; box-shadow: 0 14px 32px rgba(4,40,56,.3); margin-bottom: 14px; }
+  .card h2 { font-family: "Fredoka", sans-serif; margin: 0 0 8px; font-size: 1.3rem; color: #0d5a74; }
+  .lesson { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 9px; border-radius: 14px; border: 2px solid #cfe3ea; background: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  .lesson.on { border-color: #e89b0c; background: #fff6dd; }
+  .lesson small { display: block; font-weight: 600; opacity: .75; }
+  .teach { font-size: 1rem; line-height: 1.6; font-weight: 600; }
+  .teach b { color: #0d5a74; }
+  .step { background: #fff; border-radius: 12px; padding: 9px 12px; margin-bottom: 7px; font-weight: 700; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 14px; border: 3px solid #f2b33d; background: #fffdf5; touch-action: none; }
+  .tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+  .swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; padding: 0; }
+  .swatch.on { border-color: #17384a; transform: scale(1.12); }
+  .tbtn { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid #cfe3ea; background: #fff; font-weight: 800; cursor: pointer; }
+  .tbtn.on { border-color: #e89b0c; background: #fff6dd; }
+  .btn { min-height: 50px; padding: 8px 20px; border-radius: 999px; border: 2px solid #e89b0c; background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #4a2c00; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 3px 0 #e89b0c; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e89b0c; }
+  .target { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-weight: 800; }
+  .target .chip { width: 52px; height: 52px; border-radius: 12px; border: 2px solid #cfe3ea; flex: none; }
+  .note { text-align: center; color: #ffe9a8; font-weight: 700; font-size: .9rem; }
+</style>
+</head>
+<body>
+<a class="cove-back-btn" href="../index.html">← Back to Cove</a>
+<main>
+  <h1>🎨 Cove Paint Studio</h1>
+  <p class="sub">Learn to Paint, Step by Step</p>
+
+  <section class="card">
+    <h2>Lessons</h2>
+    <div id="lessonList"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="lessonTitle"></h2>
+    <p class="teach" id="lessonTeach"></p>
+    <div id="lessonSteps"></div>
+    <div id="mixBox"></div>
+    <canvas id="canvas" width="520" height="380"></canvas>
+    <div class="tools" id="palette"></div>
+    <div class="tools">
+      <button type="button" class="tbtn on" data-brush="round">🖌 Round</button>
+      <button type="button" class="tbtn" data-brush="soft">💧 Watercolor</button>
+      <button type="button" class="tbtn" data-brush="flat">▬ Flat</button>
+      <button type="button" class="tbtn" id="sizeBtn">Size: M</button>
+      <button type="button" class="tbtn" id="undoBtn">↩ Undo</button>
+      <button type="button" class="tbtn" id="clearBtn">🧽 Clear</button>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" id="doneBtn">✓ I practiced this</button>
+      <button type="button" class="tbtn" id="saveBtn">⬇ Save my painting</button>
+    </div>
+  </section>
+
+  <p class="note">Practice here, then try it with real paint. Every painter started with a first wobbly line.</p>
+</main>
+<script>
+  var LESSONS = [
+    { id: "mix", title: "1 · Mixing Colors", sub: "Red, yellow, and blue make everything",
+      teach: "Every color starts with <b>red, yellow, and blue</b>. Red + yellow makes orange, yellow + blue makes green, blue + red makes purple. Add <b>white</b> to lighten (a tint), a touch of <b>black</b> or the opposite color to darken (a shade). Mix a little at a time — you can always add more.",
+      steps: ["Pick a target color below.", "Add drops of red, yellow, blue, white, or black.", "Get close, then paint a swatch on the canvas to test it."],
+      guide: null },
+    { id: "strokes", title: "2 · Brush Strokes", sub: "Steady lines, curves, and dabs",
+      teach: "Hold the brush like a pencil but a little higher up, and move from your <b>shoulder</b>, not just your fingers. Light pressure makes thin lines; press down for thick ones. Trace the faint guides — wobbles are normal and fade with practice.",
+      steps: ["Trace each faint line slowly.", "Try the curves in one smooth motion.", "Finish with rows of dots and dabs."],
+      guide: "strokes" },
+    { id: "sunset", title: "3 · Paint a Sunset", sub: "Your first little landscape",
+      teach: "Paintings go <b>back to front</b>: sky first, then far hills, then near ground, then details. Blend while the paint is wet. The sun is the lightest spot, so save your brightest yellow for it.",
+      steps: ["Paint the top half orange, fading to yellow near the middle.", "Add a soft pink band, then paint the sun as a pale circle.", "Paint dark hills along the bottom, then a few tiny birds."],
+      guide: "sunset" },
+    { id: "light", title: "4 · Light and Shadow", sub: "Making flat shapes look round",
+      teach: "Light makes form. A ball lit from one side has a <b>bright highlight</b>, a middle tone, and a <b>dark shadow</b> side, plus a soft shadow on the ground. Shade the faint circle: light on the left, darkest on the right edge.",
+      steps: ["Paint the circle a middle color.", "Add white on the left where light hits.", "Deepen the right edge, then add a ground shadow."],
+      guide: "sphere" },
+    { id: "free", title: "5 · Free Paint", sub: "Your turn — paint anything",
+      teach: "No guides, no rules. Paint the beach, a flower, your pet — whatever makes you smile. <b>Step back</b> every few minutes and squint: the big shapes matter more than tiny details.",
+      steps: ["Block in the big shapes first.", "Add middle colors, then darks.", "Save the brightest highlights for last."],
+      guide: null }
+  ];
+  var PALETTE = ["#e8542f", "#f28c28", "#ffc93c", "#7ac74f", "#2a9db8", "#2456a6", "#6b3fa0", "#ff8fb3", "#8a5a2b", "#17384a", "#ffffff", "#000000"];
+  var canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
+  var cur = { lesson: 0, color: "#2456a6", brush: "round", size: 14, drawing: false, last: null, undo: [] };
+  var done = {};
+  try { done = JSON.parse(window.localStorage.getItem("cove-paint-done") || "{}"); } catch (e) {}
+  function saveDone() { try { window.localStorage.setItem("cove-paint-done", JSON.stringify(done)); } catch (e) {} }
+  function blank() { ctx.fillStyle = "#fffdf5"; ctx.fillRect(0, 0, canvas.width, canvas.height); drawGuide(); }
+  function drawGuide() {
+    var g = LESSONS[cur.lesson].guide;
+    ctx.save();
+    ctx.strokeStyle = "rgba(23,56,74,0.22)"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    if (g === "strokes") {
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(40, 70 + i * 50); ctx.lineTo(480, 70 + i * 50); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(150, 280, 60, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(360, 280, 60, Math.PI, 0); ctx.stroke();
+      for (var d = 0; d < 6; d++) { ctx.beginPath(); ctx.arc(70 + d * 76, 340, 9, 0, 7); ctx.stroke(); }
+    } else if (g === "sunset") {
+      ctx.beginPath(); ctx.moveTo(0, 250); ctx.lineTo(140, 210); ctx.lineTo(300, 245); ctx.lineTo(520, 205); ctx.stroke();
+      ctx.beginPath(); ctx.arc(260, 185, 42, 0, 7); ctx.stroke();
+    } else if (g === "sphere") {
+      ctx.beginPath(); ctx.arc(260, 180, 110, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(275, 305, 120, 18, 0, 0, 7); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function snapshot() { cur.undo.push(canvas.toDataURL()); if (cur.undo.length > 12) cur.undo.shift(); }
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    var t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * canvas.width / r.width, y: (t.clientY - r.top) * canvas.height / r.height };
+  }
+  function stroke(a, b) {
+    ctx.strokeStyle = cur.color; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (cur.brush === "soft") { ctx.globalAlpha = 0.16; ctx.lineWidth = cur.size * 2.2; }
+    else if (cur.brush === "flat") { ctx.globalAlpha = 0.85; ctx.lineWidth = cur.size * 1.6; ctx.lineCap = "butt"; }
+    else { ctx.globalAlpha = 0.95; ctx.lineWidth = cur.size; }
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  canvas.addEventListener("pointerdown", function (e) { snapshot(); cur.drawing = true; cur.last = pos(e); stroke(cur.last, cur.last); e.preventDefault(); });
+  canvas.addEventListener("pointermove", function (e) { if (!cur.drawing) return; var p = pos(e); stroke(cur.last, p); cur.last = p; e.preventDefault(); });
+  window.addEventListener("pointerup", function () { cur.drawing = false; });
+  var pal = document.getElementById("palette");
+  PALETTE.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch" + (c === cur.color ? " on" : ""); b.style.background = c;
+    b.setAttribute("aria-label", "Paint color " + c);
+    b.addEventListener("click", function () {
+      cur.color = c;
+      pal.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("on"); });
+      b.classList.add("on");
+    });
+    pal.appendChild(b);
+  });
+  document.querySelectorAll("[data-brush]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cur.brush = b.getAttribute("data-brush");
+      document.querySelectorAll("[data-brush]").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+    });
+  });
+  var sizes = [["S", 6], ["M", 14], ["L", 26]], sizeIdx = 1;
+  document.getElementById("sizeBtn").addEventListener("click", function () {
+    sizeIdx = (sizeIdx + 1) % sizes.length;
+    cur.size = sizes[sizeIdx][1];
+    this.textContent = "Size: " + sizes[sizeIdx][0];
+  });
+  document.getElementById("undoBtn").addEventListener("click", function () {
+    var prev = cur.undo.pop(); if (!prev) return;
+    var img = new Image(); img.onload = function () { ctx.drawImage(img, 0, 0); }; img.src = prev;
+  });
+  document.getElementById("clearBtn").addEventListener("click", function () { snapshot(); blank(); });
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "cove-painting.png";
+    a.click();
+  });
+  document.getElementById("doneBtn").addEventListener("click", function () {
+    done[LESSONS[cur.lesson].id] = true; saveDone(); renderLessons();
+    this.textContent = "✓ Practiced — nice work!";
+    var btn = this; setTimeout(function () { btn.textContent = "✓ I practiced this"; }, 2200);
+  });
+  // Mixing exercise
+  var mix = { r: 0, y: 0, b: 0, w: 0, k: 0, target: null };
+  function mixColor() {
+    var t = mix.r + mix.y + mix.b + mix.w + mix.k;
+    if (!t) return [255, 253, 245];
+    var R = (mix.r * 232 + mix.y * 255 + mix.b * 36 + mix.w * 255) / t;
+    var G = (mix.r * 84 + mix.y * 201 + mix.b * 86 + mix.w * 255) / t;
+    var B = (mix.r * 47 + mix.y * 60 + mix.b * 166 + mix.w * 255) / t;
+    return [Math.round(R), Math.round(G), Math.round(B)];
+  }
+  function newTarget() {
+    var pool = [[242, 140, 40], [122, 199, 79], [107, 63, 160], [255, 143, 179], [138, 90, 43], [42, 157, 184]];
+    mix.target = pool[Math.floor(Math.random() * pool.length)];
+    mix.r = mix.y = mix.b = mix.w = mix.k = 0;
+    renderMix();
+  }
+  function renderMix() {
+    var box = document.getElementById("mixBox");
+    if (LESSONS[cur.lesson].id !== "mix") { box.innerHTML = ""; return; }
+    var c = mixColor();
+    var dist = Math.round(Math.sqrt(Math.pow(c[0] - mix.target[0], 2) + Math.pow(c[1] - mix.target[1], 2) + Math.pow(c[2] - mix.target[2], 2)));
+    var verdict = dist < 25 ? "That's a match — lovely mixing!" : dist < 70 ? "Getting close. A drop or two more." : "Keep going — small drops.";
+    box.innerHTML =
+      '<div class="target"><span class="chip" style="background:rgb(' + mix.target.join(",") + ')"></span><span>Match this color</span><span class="chip" style="background:rgb(' + c.join(",") + ')"></span><span>Your mix</span></div>' +
+      '<p class="teach">' + verdict + '</p>' +
+      '<div class="tools">' +
+      ["r:🔴 Red", "y:🟡 Yellow", "b:🔵 Blue", "w:⚪ White", "k:⚫ Black"].map(function (s) {
+        var parts = s.split(":");
+        return '<button type="button" class="tbtn" data-drop="' + parts[0] + '">' + parts[1] + " (" + mix[parts[0]] + ")</button>";
+      }).join("") +
+      '<button type="button" class="tbtn" id="mixUse">Use my mix</button><button type="button" class="tbtn" id="mixNew">New target</button></div>';
+    box.querySelectorAll("[data-drop]").forEach(function (b) {
+      b.addEventListener("click", function () { mix[b.getAttribute("data-drop")]++; renderMix(); });
+    });
+    document.getElementById("mixUse").addEventListener("click", function () { cur.color = "rgb(" + mixColor().join(",") + ")"; });
+    document.getElementById("mixNew").addEventListener("click", newTarget);
+  }
+  function renderLessons() {
+    var list = document.getElementById("lessonList");
+    list.innerHTML = "";
+    LESSONS.forEach(function (l, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lesson" + (i === cur.lesson ? " on" : "");
+      b.innerHTML = "<span>" + l.title + "<small>" + l.sub + "</small></span><span>" + (done[l.id] ? "✓" : "›") + "</span>";
+      b.addEventListener("click", function () { selectLesson(i); });
+      list.appendChild(b);
+    });
+  }
+  function selectLesson(i) {
+    cur.lesson = i; cur.undo = [];
+    var l = LESSONS[i];
+    document.getElementById("lessonTitle").textContent = l.title;
+    document.getElementById("lessonTeach").innerHTML = l.teach;
+    document.getElementById("lessonSteps").innerHTML = l.steps.map(function (s, n) { return '<p class="step">' + (n + 1) + ". " + s + "</p>"; }).join("");
+    if (l.id === "mix" && !mix.target) newTarget(); else renderMix();
+    blank();
+    renderLessons();
+  }
+  selectLesson(0);
+  window.__paint = { selectLesson: selectLesson, cur: cur };
+</script>
+<script>
+(function () { try { var d = new Date(); var day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); var H = { "Authorization": "Bearer gQAAAAAAAo0PAAIgcDFmYTI0MDY1YzdmNzY0MGRlYjllYzZhNTgzNWRhZmE4Yg", "Content-Type": "application/json" }; fetch("https://enabled-platypus-167183.upstash.io", { method: "POST", headers: H, body: JSON.stringify(["HINCRBY", "traffic:" + day, "cove-paint-studio", 1]), keepalive: true }).catch(function () {}); fetch("https://enabled-platypus-167183.upstash.io", { method: "POST", headers: H, body: JSON.stringify(["HINCRBY", "traffic:" + day, "_total", 1]), keepalive: true }).catch(function () {}); } catch (e) {} })();
+</script>
+</body>
+</html>
