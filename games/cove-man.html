@@ -104,10 +104,10 @@
     resetActors();
   }
   function resetActors() {
-    player = { x: 9, y: 16, dir: DIRS.left, want: DIRS.left, px: 9, py: 16, speed: 0.11 };
+    player = { x: 9, y: 16, dir: DIRS.left, want: DIRS.left, px: 9, py: 16, speed: 0.085 };
     var cols = ["#e8542f", "#6b3fa0", "#9b4dca", "#f2a03d"];
     jellies = cols.map(function (c, i) {
-      return { x: 8 + i, y: 10, px: 8 + i, py: 10, dir: DIRS.up, color: c, home: i * 90, speed: 0.085 + state.level * 0.004, scatter: { x: i % 2 ? 17 : 1, y: i < 2 ? 1 : 19 } };
+      return { x: 8 + i, y: 10, px: 8 + i, py: 10, dir: DIRS.up, color: c, home: i * 90, speed: 0.062 + state.level * 0.003, scatter: { x: i % 2 ? 17 : 1, y: i < 2 ? 1 : 19 } };
     });
   }
   function center(a) { return { x: a.px + 0.5, y: a.py + 0.5 }; }
