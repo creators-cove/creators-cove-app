@@ -114,12 +114,16 @@
   function atCenter(a) { return Math.abs(a.px - Math.round(a.px)) < 0.12 && Math.abs(a.py - Math.round(a.py)) < 0.12; }
   function canGo(a, d) { return !isWall(Math.round(a.px) + d.x, Math.round(a.py) + d.y); }
   function moveActor(a) {
-    if (atCenter(a)) {
-      a.px = Math.round(a.px); a.py = Math.round(a.py);
+    var nx = a.px + a.dir.x * a.speed, ny = a.py + a.dir.y * a.speed;
+    var crossed = (a.dir.x !== 0 && Math.floor(nx) !== Math.floor(a.px)) || (a.dir.y !== 0 && Math.floor(ny) !== Math.floor(a.py));
+    var atInt = Math.abs(a.px - Math.round(a.px)) < 0.001 && Math.abs(a.py - Math.round(a.py)) < 0.001;
+    if (crossed || atInt) {
+      a.px = Math.round(nx); a.py = Math.round(ny);
       if (a.want && canGo(a, a.want)) a.dir = a.want;
-      if (!canGo(a, a.dir)) return;
+      if (!canGo(a, a.dir)) { a.x = Math.round(a.px); a.y = Math.round(a.py); return; }
+      nx = a.px + a.dir.x * a.speed; ny = a.py + a.dir.y * a.speed;
     }
-    a.px += a.dir.x * a.speed; a.py += a.dir.y * a.speed;
+    a.px = nx; a.py = ny;
     if (a.px < -0.6) a.px = COLS - 0.4;
     if (a.px > COLS - 0.4) a.px = -0.6;
     a.x = Math.round(a.px); a.y = Math.round(a.py);
