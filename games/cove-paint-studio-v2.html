@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Cove Paint Studio — Creator's Cove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Nunito", system-ui, sans-serif; color: #17384a; background: linear-gradient(180deg, #8fe0f2 0%, #2a9db8 46%, #0d5a74 100%); min-height: 100vh; padding: 0 14px 44px; }
+  .cove-back-btn { display: inline-block; min-height: 48px; line-height: 48px; padding: 0 18px; margin: 12px 0 0; border-radius: 999px; background: #fff; color: #12303e; font-weight: 800; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-family: "Fredoka", sans-serif; color: #ffc93c; text-align: center; margin: 14px 0 2px; font-size: clamp(1.9rem, 8vw, 2.6rem); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .sub { text-align: center; color: #ffe9a8; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; margin: 0 0 16px; }
+  .card { background: rgba(255,248,234,.96); border-radius: 22px; padding: 16px; box-shadow: 0 14px 32px rgba(4,40,56,.3); margin-bottom: 14px; }
+  .card h2 { font-family: "Fredoka", sans-serif; margin: 0 0 8px; font-size: 1.3rem; color: #0d5a74; }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #f2b33d; background: #fffdf5; }
+  canvas#view { display: block; width: 100%; height: auto; touch-action: none; }
+  .tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+  .tbtn { min-height: 44px; padding: 6px 13px; border-radius: 999px; border: 2px solid #cfe3ea; background: #fff; font-weight: 800; cursor: pointer; font: inherit; font-weight: 800; }
+  .tbtn.on { border-color: #e89b0c; background: #fff6dd; }
+  .btn { min-height: 50px; padding: 8px 20px; border-radius: 999px; border: 2px solid #e89b0c; background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #4a2c00; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 3px 0 #e89b0c; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e89b0c; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 800; }
+  .slider-row input { flex: 1; }
+  .swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; padding: 0; }
+  .swatch.on { border-color: #17384a; transform: scale(1.12); }
+  .colorbox { display: flex; gap: 12px; align-items: center; }
+  .curcolor { width: 56px; height: 56px; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); flex: none; }
+  input[type="color"] { width: 64px; height: 48px; border: 2px solid #cfe3ea; border-radius: 12px; background: #fff; padding: 4px; }
+  .layer { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; padding: 8px 10px; margin-bottom: 7px; font-weight: 800; border: 2px solid transparent; }
+  .layer.on { border-color: #e89b0c; }
+  .layer canvas { width: 44px; height: 32px; border-radius: 6px; border: 1px solid #cfe3ea; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/10px 10px; }
+  .layer button { border: none; background: #eef6f9; border-radius: 999px; width: 36px; height: 36px; font-weight: 900; cursor: pointer; }
+  .lesson { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 2px solid #cfe3ea; background: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  .lesson.on { border-color: #e89b0c; background: #fff6dd; }
+  .lesson small { display: block; font-weight: 600; opacity: .75; }
+  .teach { font-size: 1rem; line-height: 1.6; font-weight: 600; }
+  .step { background: #fff; border-radius: 12px; padding: 9px 12px; margin-bottom: 7px; font-weight: 700; }
+  .note { text-align: center; color: #ffe9a8; font-weight: 700; font-size: .9rem; }
+</style>
+</head>
+<body>
+<a class="cove-back-btn" href="../index.html">← Back to Cove</a>
+<main>
+  <h1>🎨 Cove Paint Studio</h1>
+  <p class="sub">Brushes · Layers · Lessons</p>
+
+  <section class="card">
+    <div class="stage"><canvas id="view" width="520" height="390"></canvas></div>
+    <div class="tools" id="brushes"></div>
+    <div class="slider-row"><span>Size</span><input type="range" id="sizeRange" min="2" max="60" value="14" /></div>
+    <div class="slider-row"><span>Opacity</span><input type="range" id="opRange" min="5" max="100" value="95" /></div>
+    <div class="tools">
+      <button type="button" class="tbtn" id="undoBtn">↩ Undo</button>
+      <button type="button" class="tbtn" id="redoBtn">↪ Redo</button>
+      <button type="button" class="tbtn" id="pickBtn">💧 Eyedropper</button>
+      <button type="button" class="tbtn" id="symBtn">🦋 Symmetry</button>
+      <button type="button" class="tbtn" id="guideBtn">✏️ Guide</button>
+    </div>
+    <div class="colorbox" style="margin-top:12px">
+      <div class="curcolor" id="curColor"></div>
+      <input type="color" id="colorPick" value="#2456a6" aria-label="Pick any color" />
+      <div class="tools" id="palette" style="margin-top:0"></div>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" id="saveBtn">⬇ Save my painting</button>
+      <button type="button" class="tbtn" id="clearBtn">🧽 Clear layer</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Layers</h2>
+    <div id="layerList"></div>
+    <div class="tools">
+      <button type="button" class="tbtn" id="addLayerBtn">＋ Add layer</button>
+      <span style="font-weight:800">Layer opacity</span>
+      <input type="range" id="layerOp" min="10" max="100" value="100" style="flex:1" />
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Lessons</h2>
+    <div id="lessonList"></div>
+    <h2 id="lessonTitle" style="margin-top:12px"></h2>
+    <p class="teach" id="lessonTeach"></p>
+    <div id="lessonSteps"></div>
+    <button type="button" class="btn" id="doneBtn">✓ I practiced this</button>
+  </section>
+
+  <p class="note">Paint on layers like the pros: sketch on one, color on another, details on top.</p>
+</main>
+<script>
+  var W = 520, H = 390;
+  var view = document.getElementById("view"), vctx = view.getContext("2d");
+  var BRUSHES = [
+    { id: "pencil", name: "✏️ Pencil", alpha: 0.55, grain: true },
+    { id: "ink", name: "🖊 Ink Pen", alpha: 1, smooth: true },
+    { id: "marker", name: "🖍 Marker", alpha: 0.5, flat: true },
+    { id: "air", name: "💨 Airbrush", alpha: 0.12, soft: true },
+    { id: "water", name: "💧 Watercolor", alpha: 0.18, soft: true },
+    { id: "oil", name: "🎨 Oil Paint", alpha: 0.9, texture: true },
+    { id: "eraser", name: "🧽 Eraser", erase: true }
+  ];
+  var PALETTE = ["#e8542f", "#f28c28", "#ffc93c", "#7ac74f", "#2a9db8", "#2456a6", "#6b3fa0", "#ff8fb3", "#8a5a2b", "#17384a", "#ffffff", "#000000"];
+  var LESSONS = [
+    { id: "mix", title: "1 · Mixing Colors", sub: "Red, yellow, and blue make everything", guide: null,
+      teach: "Every color starts with <b>red, yellow, and blue</b>. Add white to lighten, a touch of black to darken. Try the color picker and mix on a spare layer.",
+      steps: ["Make orange from red + yellow on a new layer.", "Make green, then purple.", "Lighten one with white; darken one with black."] },
+    { id: "strokes", title: "2 · Brush Strokes", sub: "Steady lines, curves, and dabs", guide: "strokes",
+      teach: "Move from your <b>shoulder</b>, not just your fingers. Light pressure for thin lines, press for thick. Turn the Guide on and trace the faint lines.",
+      steps: ["Trace each line slowly with the Ink Pen.", "Try the curves in one motion.", "Rows of dots with the Pencil."] },
+    { id: "sunset", title: "3 · Paint a Sunset", sub: "Your first little landscape", guide: "sunset",
+      teach: "Paint <b>back to front</b>: sky first, then hills, then details. Use a new layer for the hills so the sky stays clean underneath.",
+      steps: ["Layer 1: orange sky fading to yellow.", "Paint the sun pale and bright.", "New layer: dark hills and tiny birds."] },
+    { id: "light", title: "4 · Light and Shadow", sub: "Making flat shapes look round", guide: "sphere",
+      teach: "A lit ball has a <b>highlight</b>, a middle tone, and a <b>shadow side</b>. Shade the guide circle: light on the left, darkest at the right edge.",
+      steps: ["Paint the circle a middle color.", "Airbrush white on the left.", "Deepen the right edge; add a ground shadow."] },
+    { id: "free", title: "5 · Free Paint", sub: "Your turn — paint anything", guide: null,
+      teach: "Block in big shapes first, details last. Squint now and then — big shapes matter more than tiny lines.",
+      steps: ["Sketch lightly on layer 1.", "Color on layer 2.", "Details and highlights on top."] }
+  ];
+  var state = { color: "#2456a6", brush: BRUSHES[1], size: 14, opacity: 0.95, drawing: false, last: null, pick: false, sym: false, guide: false, lesson: 0 };
+  var layers = [], active = 0, undoStack = [], redoStack = [];
+  function newLayer(name) {
+    var c = document.createElement("canvas"); c.width = W; c.height = H;
+    return { name: name, canvas: c, ctx: c.getContext("2d"), visible: true, opacity: 1 };
+  }
+  layers.push(newLayer("Layer 1"));
+  function composite() {
+    vctx.clearRect(0, 0, W, H);
+    vctx.fillStyle = "#fffdf5"; vctx.fillRect(0, 0, W, H);
+    layers.forEach(function (l) {
+      if (!l.visible) return;
+      vctx.save(); vctx.globalAlpha = l.opacity; vctx.drawImage(l.canvas, 0, 0); vctx.restore();
+    });
+    if (state.guide) drawGuide();
+    refreshThumbs();
+  }
+  function drawGuide() {
+    var g = LESSONS[state.lesson].guide;
+    vctx.save();
+    vctx.strokeStyle = "rgba(23,56,74,0.25)"; vctx.lineWidth = 2; vctx.setLineDash([6, 5]);
+    if (g === "strokes") {
+      for (var i = 0; i < 3; i++) { vctx.beginPath(); vctx.moveTo(40, 70 + i * 50); vctx.lineTo(480, 70 + i * 50); vctx.stroke(); }
+      vctx.beginPath(); vctx.arc(150, 280, 60, Math.PI, 0); vctx.stroke();
+      vctx.beginPath(); vctx.arc(360, 280, 60, Math.PI, 0); vctx.stroke();
+      for (var d = 0; d < 6; d++) { vctx.beginPath(); vctx.arc(70 + d * 76, 345, 9, 0, 7); vctx.stroke(); }
+    } else if (g === "sunset") {
+      vctx.beginPath(); vctx.moveTo(0, 255); vctx.lineTo(140, 215); vctx.lineTo(300, 250); vctx.lineTo(520, 210); vctx.stroke();
+      vctx.beginPath(); vctx.arc(260, 190, 42, 0, 7); vctx.stroke();
+    } else if (g === "sphere") {
+      vctx.beginPath(); vctx.arc(260, 180, 110, 0, 7); vctx.stroke();
+      vctx.beginPath(); vctx.ellipse(275, 310, 120, 18, 0, 0, 7); vctx.stroke();
+    }
+    vctx.restore();
+  }
+  function snapshot() {
+    undoStack.push({ layer: active, img: layers[active].canvas.toDataURL() });
+    if (undoStack.length > 20) undoStack.shift();
+    redoStack = [];
+  }
+  function restore(stack, other) {
+    var item = stack.pop(); if (!item) return;
+    other.push({ layer: item.layer, img: layers[item.layer].canvas.toDataURL() });
+    var img = new Image();
+    img.onload = function () { layers[item.layer].ctx.clearRect(0, 0, W, H); layers[item.layer].ctx.drawImage(img, 0, 0); composite(); };
+    img.src = item.img;
+  }
+  function pos(e) {
+    var r = view.getBoundingClientRect();
+    var t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * W / r.width, y: (t.clientY - r.top) * H / r.height };
+  }
+  function dab(ctx, p) {
+    var b = state.brush;
+    ctx.save();
+    if (b.erase) { ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = state.opacity; }
+    else { ctx.globalAlpha = b.alpha * state.opacity; ctx.fillStyle = state.color; }
+    var r = state.size / 2;
+    if (b.soft) {
+      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.6);
+      g.addColorStop(0, state.color); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.6, 0, 7); ctx.fill();
+    } else if (b.grain) {
+      for (var i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.arc(p.x + (Math.random() - 0.5) * r, p.y + (Math.random() - 0.5) * r, Math.max(1, r * 0.3), 0, 7);
+        ctx.fill();
+      }
+    } else {
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+      if (b.texture) {
+        ctx.globalAlpha *= 0.5;
+        ctx.beginPath(); ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.55, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function strokeTo(p) {
+    var ctx = layers[active].ctx;
+    var dist = Math.hypot(p.x - state.last.x, p.y - state.last.y);
+    var steps = Math.max(1, Math.floor(dist / 3));
+    for (var i = 0; i <= steps; i++) {
+      var q = { x: state.last.x + (p.x - state.last.x) * i / steps, y: state.last.y + (p.y - state.last.y) * i / steps };
+      dab(ctx, q);
+      if (state.sym) dab(ctx, { x: W - q.x, y: q.y });
+    }
+    state.last = p;
+    composite();
+  }
+  function pickColor(p) {
+    var d = vctx.getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data;
+    var hex = "#" + [d[0], d[1], d[2]].map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
+    setColor(hex);
+  }
+  view.addEventListener("pointerdown", function (e) {
+    var p = pos(e);
+    if (state.pick) { pickColor(p); state.pick = false; document.getElementById("pickBtn").classList.remove("on"); return; }
+    snapshot(); state.drawing = true; state.last = p; strokeTo(p);
+    e.preventDefault();
+  });
+  view.addEventListener("pointermove", function (e) { if (!state.drawing) return; strokeTo(pos(e)); e.preventDefault(); });
+  window.addEventListener("pointerup", function () { state.drawing = false; });
+  function setColor(c) {
+    state.color = c;
+    document.getElementById("curColor").style.background = c;
+    document.getElementById("colorPick").value = c.length === 7 ? c : "#2456a6";
+    document.querySelectorAll(".swatch").forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-c") === c); });
+  }
+  var brushBox = document.getElementById("brushes");
+  BRUSHES.forEach(function (b) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "tbtn" + (b === state.brush ? " on" : ""); btn.textContent = b.name;
+    btn.addEventListener("click", function () {
+      state.brush = b;
+      brushBox.querySelectorAll(".tbtn").forEach(function (x) { x.classList.remove("on"); });
+      btn.classList.add("on");
+    });
+    brushBox.appendChild(btn);
+  });
+  var pal = document.getElementById("palette");
+  PALETTE.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch"; b.style.background = c; b.setAttribute("data-c", c);
+    b.setAttribute("aria-label", "Color " + c);
+    b.addEventListener("click", function () { setColor(c); });
+    pal.appendChild(b);
+  });
+  document.getElementById("colorPick").addEventListener("input", function () { setColor(this.value); });
+  document.getElementById("sizeRange").addEventListener("input", function () { state.size = parseInt(this.value, 10); });
+  document.getElementById("opRange").addEventListener("input", function () { state.opacity = parseInt(this.value, 10) / 100; });
+  document.getElementById("undoBtn").addEventListener("click", function () { restore(undoStack, redoStack); });
+  document.getElementById("redoBtn").addEventListener("click", function () { restore(redoStack, undoStack); });
+  document.getElementById("pickBtn").addEventListener("click", function () { state.pick = !state.pick; this.classList.toggle("on", state.pick); });
+  document.getElementById("symBtn").addEventListener("click", function () { state.sym = !state.sym; this.classList.toggle("on", state.sym); });
+  document.getElementById("guideBtn").addEventListener("click", function () { state.guide = !state.guide; this.classList.toggle("on", state.guide); composite(); });
+  document.getElementById("clearBtn").addEventListener("click", function () { snapshot(); layers[active].ctx.clearRect(0, 0, W, H); composite(); });
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    var keep = state.guide; state.guide = false; composite();
+    var a = document.createElement("a");
+    a.href = view.toDataURL("image/png"); a.download = "cove-painting.png"; a.click();
+    state.guide = keep; composite();
+  });
+  function refreshThumbs() {
+    document.querySelectorAll(".layer canvas").forEach(function (c, i) {
+      var idx = layers.length - 1 - i;
+      if (layers[idx]) c.getContext("2d").drawImage(layers[idx].canvas, 0, 0, 44, 32);
+    });
+  }
+  function renderLayers() {
+    var list = document.getElementById("layerList");
+    list.innerHTML = "";
+    for (var i = layers.length - 1; i >= 0; i--) {
+      (function (idx) {
+        var l = layers[idx];
+        var d = document.createElement("div");
+        d.className = "layer" + (idx === active ? " on" : "");
+        var thumb = document.createElement("canvas"); thumb.width = 44; thumb.height = 32;
+        var name = document.createElement("span"); name.textContent = l.name; name.style.flex = "1";
+        var eye = document.createElement("button"); eye.type = "button"; eye.textContent = l.visible ? "👁" : "—"; eye.setAttribute("aria-label", "Toggle layer visibility");
+        eye.addEventListener("click", function (ev) { ev.stopPropagation(); l.visible = !l.visible; composite(); renderLayers(); });
+        var del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete layer");
+        del.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (layers.length <= 1) return;
+          layers.splice(idx, 1);
+          if (active >= layers.length) active = layers.length - 1;
+          composite(); renderLayers();
+        });
+        d.appendChild(thumb); d.appendChild(name); d.appendChild(eye); d.appendChild(del);
+        d.addEventListener("click", function () { active = idx; document.getElementById("layerOp").value = Math.round(l.opacity * 100); renderLayers(); });
+        list.appendChild(d);
+      })(i);
+    }
+    refreshThumbs();
+  }
+  document.getElementById("addLayerBtn").addEventListener("click", function () {
+    layers.push(newLayer("Layer " + (layers.length + 1)));
+    active = layers.length - 1;
+    composite(); renderLayers();
+  });
+  document.getElementById("layerOp").addEventListener("input", function () { layers[active].opacity = parseInt(this.value, 10) / 100; composite(); });
+  var done = {};
+  try { done = JSON.parse(window.localStorage.getItem("cove-paint-done") || "{}"); } catch (e) {}
+  function renderLessons() {
+    var list = document.getElementById("lessonList");
+    list.innerHTML = "";
+    LESSONS.forEach(function (l, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lesson" + (i === state.lesson ? " on" : "");
+      b.innerHTML = "<span>" + l.title + "<small>" + l.sub + "</small></span><span>" + (done[l.id] ? "✓" : "›") + "</span>";
+      b.addEventListener("click", function () { selectLesson(i); });
+      list.appendChild(b);
+    });
+  }
+  function selectLesson(i) {
+    state.lesson = i;
+    var l = LESSONS[i];
+    document.getElementById("lessonTitle").textContent = l.title;
+    document.getElementById("lessonTeach").innerHTML = l.teach;
+    document.getElementById("lessonSteps").innerHTML = l.steps.map(function (s, n) { return '<p class="step">' + (n + 1) + ". " + s + "</p>"; }).join("");
+    state.guide = !!l.guide;
+    document.getElementById("guideBtn").classList.toggle("on", state.guide);
+    composite(); renderLessons();
+  }
+  document.getElementById("doneBtn").addEventListener("click", function () {
+    done[LESSONS[state.lesson].id] = true;
+    try { window.localStorage.setItem("cove-paint-done", JSON.stringify(done)); } catch (e) {}
+    renderLessons();
+    this.textContent = "✓ Practiced — nice work!";
+    var btn = this; setTimeout(function () { btn.textContent = "✓ I practiced this"; }, 2200);
+  });
+  setColor(state.color);
+  renderLayers();
+  selectLesson(0);
+  composite();
+  window.__paint = { state: state, layers: layers, selectLesson: selectLesson, composite: composite };
+</script>
+<script>
+(function () { try { var d = new Date(); var day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); var H = { "Authorization": "Bearer gQAAAAAAAo0PAAIgcDFmYTI0MDY1YzdmNzY0MGRlYjllYzZhNTgzNWRhZmE4Yg", "Content-Type": "application/json" }; fetch("https://enabled-platypus-167183.upstash.io", { method: "POST", headers: H, body: JSON.stringify(["HINCRBY", "traffic:" + day, "cove-paint-studio", 1]), keepalive: true }).catch(function () {}); fetch("https://enabled-platypus-167183.upstash.io", { method: "POST", headers: H, body: JSON.stringify(["HINCRBY", "traffic:" + day, "_total", 1]), keepalive: true }).catch(function () {}); } catch (e) {} })();
+</script>
+</body>
+</html>
