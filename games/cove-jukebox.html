@@ -114,16 +114,11 @@
       .track .len { opacity: 0.85; font-weight: 800; }
       .track.playing { background: rgba(255, 201, 60, 0.18); border-color: var(--gold); }
       .track.playing .name { color: var(--gold); }
-      .chart-section { margin-top: 24px; padding-top: 18px; border-top: 2px solid rgba(255, 201, 60, 0.35); }
-      .chart-title { font-family: "Fredoka", sans-serif; text-align: center; color: var(--gold); font-size: 1.45rem; margin: 0 0 4px; letter-spacing: 0.02em; }
-      .chart-note { text-align: center; color: #ffe9a8; font-size: 0.92rem; font-weight: 700; margin: 0 0 12px; }
-      .chart-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-      .chart-track { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; text-align: left; background: rgba(255,255,255,0.10); border: 2px solid rgba(255,255,255,0.12); border-radius: 14px; color: #fff8ea; padding: 10px 12px; font-family: "Nunito", system-ui, sans-serif; font-size: 1rem; font-weight: 800; text-decoration: none; cursor: pointer; touch-action: manipulation; }
-      .chart-track:active { transform: translateY(1px); }
-      .chart-rank { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: #12303e; font-weight: 900; }
-      .chart-song { flex: 1; line-height: 1.2; }
-      .chart-song small { display: block; font-size: 0.82rem; opacity: 0.78; font-weight: 700; margin-top: 2px; }
-      .chart-play { flex: 0 0 auto; background: var(--gold); color: #12303e; border-radius: 999px; padding: 8px 11px; font-size: 0.9rem; font-weight: 900; }
+      .top20-section { margin-top: 24px; padding-top: 18px; border-top: 2px solid rgba(255, 201, 60, 0.35); }
+      .top20-title { font-family: "Fredoka", sans-serif; text-align: center; color: var(--gold); font-size: 1.45rem; margin: 0 0 12px; letter-spacing: 0.02em; }
+      .top20-card { position: relative; border-radius: 20px; overflow: hidden; border: 3px solid rgba(255,201,60,.65); box-shadow: 0 10px 30px rgba(0,0,0,.45); background: #fff8ea; }
+      .top20-card img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+      .top20-speech { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(255,248,234,.96); color: #12303e; border: 3px solid var(--gold); border-radius: 18px; padding: 12px 14px; font-size: 1.08rem; line-height: 1.25; font-weight: 900; text-align: center; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
       .credits { margin-top: 18px; color: rgba(255, 248, 234, 0.75); font-size: 0.8rem; line-height: 1.5; text-align: center; }
       .note { margin-top: 10px; text-align: center; color: #ffe9a8; font-size: 0.9rem; }
       .hero { position: relative; border-radius: 20px; overflow: hidden; margin: 0 0 16px; border: 3px solid rgba(255,201,60,.65); box-shadow: 0 10px 30px rgba(0,0,0,.45); touch-action: pan-y; }
@@ -186,21 +181,12 @@
 
       <ul class="track-list" id="trackList"></ul>
 
-      <section class="chart-section" aria-label="November 25 1984 Top 10 songs">
-        <h2 class="chart-title">📻 Nov. 25, 1984 Top 10</h2>
-        <p class="chart-note">Tap a song to play it.</p>
-        <ul class="chart-list">
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=pIgZ7gMze7A&amp;list=PLOt8TC-7jU1eSwg6O-lRZkN3V2suT_uD8&amp;index=1" target="_blank" rel="noopener"><span class="chart-rank">1</span><span class="chart-song">Wake Me Up Before You Go-Go<small>Wham!</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=tHJ7xiy0JWA" target="_blank" rel="noopener"><span class="chart-rank">2</span><span class="chart-song">Purple Rain<small>Prince and the Revolution</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=YW0sxgYAmLM" target="_blank" rel="noopener"><span class="chart-rank">3</span><span class="chart-song">I Feel for You<small>Chaka Khan</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=D00M2KZH1J0&amp;list=RDD00M2KZH1J0" target="_blank" rel="noopener"><span class="chart-rank">4</span><span class="chart-song">Out of Touch<small>Hall &amp; Oates</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=qyU7BbQSm98&amp;list=RDGMEMQ1dJ7wXfLlqCjwV0xfSNbA&amp;index=14" target="_blank" rel="noopener"><span class="chart-rank">5</span><span class="chart-song">Better Be Good to Me<small>Tina Turner</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=uxX2gA18grk&amp;list=RD5Rswx2Z7SDw&amp;index=11" target="_blank" rel="noopener"><span class="chart-rank">6</span><span class="chart-song">Caribbean Queen<small>Billy Ocean</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=uSp0kO-NBWw" target="_blank" rel="noopener"><span class="chart-rank">7</span><span class="chart-song">Strut<small>Sheena Easton</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=ZONKoKIQ9RY&amp;list=RDZONKoKIQ9RY" target="_blank" rel="noopener"><span class="chart-rank">8</span><span class="chart-song">All Through the Night<small>Cyndi Lauper</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=T9zX1V2WYhE" target="_blank" rel="noopener"><span class="chart-rank">9</span><span class="chart-song">Penny Lover<small>Lionel Richie</small></span><span class="chart-play">▶ Play</span></a></li>
-          <li><a class="chart-track" href="https://www.youtube.com/watch?v=9O6kqjYZs0E&amp;list=RD9O6kqjYZs0E" target="_blank" rel="noopener"><span class="chart-rank">10</span><span class="chart-song">I Just Called to Say I Love You<small>Stevie Wonder</small></span><span class="chart-play">▶ Play</span></a></li>
-        </ul>
+      <section class="top20-section" aria-label="Top 20 songs from this week in 1984">
+        <h2 class="top20-title">📻 This Week in 1984</h2>
+        <div class="top20-card">
+          <img src="jukebox/top20-intro-kim.jpg" alt="Kim standing by the Cove jukebox" />
+          <p class="top20-speech">Let’s check out the top 20 songs from this week in 1984.</p>
+        </div>
       </section>
 
       <p class="note">Just for fun — sit back and enjoy the girls' songs! 🎵</p>
