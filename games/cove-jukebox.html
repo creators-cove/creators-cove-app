@@ -114,11 +114,6 @@
       .track .len { opacity: 0.85; font-weight: 800; }
       .track.playing { background: rgba(255, 201, 60, 0.18); border-color: var(--gold); }
       .track.playing .name { color: var(--gold); }
-      .top20-section { margin-top: 24px; padding-top: 18px; border-top: 2px solid rgba(255, 201, 60, 0.35); }
-      .top20-title { font-family: "Fredoka", sans-serif; text-align: center; color: var(--gold); font-size: 1.45rem; margin: 0 0 12px; letter-spacing: 0.02em; }
-      .top20-card { position: relative; border-radius: 20px; overflow: hidden; border: 3px solid rgba(255,201,60,.65); box-shadow: 0 10px 30px rgba(0,0,0,.45); background: #fff8ea; }
-      .top20-card img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; user-select: none; }
-      .top20-speech { margin: 10px; background: #fff8ea; color: #12303e; border: 3px solid var(--gold); border-radius: 18px; padding: 12px 14px; font-size: 1.08rem; line-height: 1.25; font-weight: 900; text-align: center; }
       .credits { margin-top: 18px; color: rgba(255, 248, 234, 0.75); font-size: 0.8rem; line-height: 1.5; text-align: center; }
       .note { margin-top: 10px; text-align: center; color: #ffe9a8; font-size: 0.9rem; }
       .hero { position: relative; border-radius: 20px; overflow: hidden; margin: 0 0 16px; border: 3px solid rgba(255,201,60,.65); box-shadow: 0 10px 30px rgba(0,0,0,.45); touch-action: pan-y; }
@@ -181,17 +176,8 @@
 
       <ul class="track-list" id="trackList"></ul>
 
-      <section class="top20-section" aria-label="Top 20 songs from this week in 1984">
-        <h2 class="top20-title">📻 This Week in 1984</h2>
-        <div class="top20-card">
-          <img src="jukebox/top20-intro-kim-watercolor.jpg" alt="Kim with a mug at a cafe table" />
-          <p class="top20-speech">Let’s check out the top 20 songs from this week in 1984.</p>
-        </div>
-      </section>
-
       <p class="note">Just for fun — sit back and enjoy the girls' songs! 🎵</p>
       <p class="credits">
-        "Fanfare for Space" — Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 3.0 License.<br />
         "Sleigh Ride" — Orange Free Sounds, Licensed under Creative Commons: By Attribution 4.0 License.
       </p>
     </main>
@@ -207,7 +193,6 @@
         { src: "../music/little-pip.mp3", emoji: "🦎", name: "Little Pip", note: "From the Pip picture book — catchy!", len: "1:52" },
         { src: "../music/12-days.mp3", emoji: "🎄", name: "12 Days", note: "The 12 Days song", len: "2:02" },
         { src: "../music/sleigh-ride.mp3", emoji: "🛷", name: "Sleigh Ride", note: "The Elf Watch tune", len: "3:00" },
-        { src: "../music/fanfare-for-space.mp3", emoji: "🎺", name: "Fanfare for Space", note: "The coming-soon teaser music", len: "1:01" },
         { src: "../music/cove-holiday-jingle.mp3", emoji: "🎄", name: "Cove Holiday Jingle", note: "Mariah-style — sleigh bells & mistletoe", len: "0:31" },
         { src: "../music/grinch.mp3", emoji: "💚", name: "Grinch", note: "The Grinch song", len: "1:07" },
         { src: "../music/christmas.mp3", emoji: "🎄", name: "Christmas", note: "The Christmas song", len: "1:52" },
