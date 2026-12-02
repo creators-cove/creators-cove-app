@@ -267,6 +267,11 @@
         box-shadow: 0 1px 5px rgba(0,0,0,0.45);
       }
       .tile.bomb img.candy-img { animation: bombPulse 0.85s ease-in-out infinite alternate; }
+      .tile.sprinkle { background: #4a2c1a; }
+      .tile.sprinkle img.candy-img { filter: saturate(1.2); }
+      .tile.sprocket-trapped { background: #dff3fb; }
+      .tile.sprocket-trapped img.candy-img { transform: scale(1.8); }
+      .tile.sprocket-trapped::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(90,110,130,.85) 0 3px, transparent 3px 11px), repeating-linear-gradient(0deg, rgba(90,110,130,.55) 0 2px, transparent 2px 14px); }
       @keyframes bombPulse { from { filter: brightness(1); } to { filter: brightness(1.28); } }
       .readouts.jelly-on { grid-template-columns: repeat(4, 1fr); }
       .readouts.jelly-on .meter .val { font-size: 1.12rem; }
@@ -629,6 +634,10 @@
             <div class="lbl">Jelly</div>
             <div class="val"><span class="jelly-ico" aria-hidden="true"></span><span id="jellyVal">0</span> <small>left</small></div>
           </div>
+          <div class="meter" id="rescueMeter" style="display:none">
+            <div class="lbl">Sprocket</div>
+            <div class="val">🔒 <span id="rescueVal">0</span> <small>hits</small></div>
+          </div>
         </div>
         <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
@@ -688,6 +697,7 @@
         <p>Tap a tile, then tap a tile next to it to swap them. If the swap makes a match of <strong>3 or more of the same tile in a row</strong>, they pop, the tiles above fall down, and new tiles drop in — chains can keep matching all on their own!</p>
         <p><strong>Match 4</strong> in a row and you get a striped tile — match it and it clears its whole row or column. <strong>Smash two striped tiles together</strong> — any two, whatever they are — and both fire at once, each clearing the line it faces. Make an <strong>L or T shape</strong> and you get a <strong>wrapped candy</strong> — match it and it blows up the 3×3 around it, then blows up again! <strong>Match 5</strong> and you get a <strong>Sprinkle Bomb</strong> — swap it with any tile and it zaps every tile of that type at once. Swap it with a <strong>wrapped candy</strong> and every tile of that type turns wrapped, then they all detonate. <strong>Smash two Sprinkle Bombs together</strong> and the whole board goes — every last candy.</p>
         <p><strong>Wrapped candies</strong> (from L and T matches) pop big: smash one into a <strong>striped tile</strong> and the stripe goes giant — three rows and three columns at once. Smash <strong>two wrapped together</strong> for a double mega-blast.</p>
+        <p>On <strong>rescue levels</strong>, Sprocket is trapped in a cage and sprinkle balls keep pouring in from the top. Match candies next to the cage to crack it open, and match beside sprinkle balls to pop them before they take over the board.</p>
         <p>Some levels ask you to <strong>clear the jelly</strong> instead of chasing points — match candies sitting on the blue jelly squares to melt it away before your moves run out. Win with moves to spare and Sprocket spends them on a <strong>Shell Crush</strong> bonus round of free blasts!</p>
         <p>🎵 The <strong>Cove Crush tune</strong> plays while you play — and it dips down on its own whenever Sprocket talks, so you never miss a word of his bragging.</p>
         <p>🏆 <strong>Crush Rewards:</strong> clearing levels earns candy decorations for your cottage or shop lot in <strong>Village 2</strong> — a Lollipop Tree at level 3, a Candy Awning at 12, all the way up to the Candy Cottage at 18. Find them at the top of Build &amp; Decorate on your lot. They're free — you earned them.</p>
@@ -740,6 +750,10 @@
       var RAINBOW_IMG = "crush3d/candy-rainbow.jpg";
 
       function newTile(type) { return { type: type, special: null }; }
+      function sprinkleTile() { return { type: -2, special: "sprinkle" }; }
+      function sprocketTile() { return { type: -3, special: "sprocket" }; }
+      function isSprinkle(t) { return !!t && t.special === "sprinkle"; }
+      function isSprocket(t) { return !!t && t.special === "sprocket"; }
       function blockedTile() { return { type: -1, special: null, blocked: true }; }
       function randType() { return Math.floor(Math.random() * TYPES.length); }
 
@@ -855,7 +869,7 @@
 
       /* Does swapping (r1,c1) with (r2,c2) create a match, or use a bomb/rainbow? */
       function swapCreatesMatch(b, r1, c1, r2, c2) {
-        if (!b[r1][c1] || !b[r2][c2] || b[r1][c1].blocked || b[r2][c2].blocked) return false;
+        if (!b[r1][c1] || !b[r2][c2] || b[r1][c1].blocked || b[r2][c2].blocked || isSprinkle(b[r1][c1]) || isSprinkle(b[r2][c2]) || isSprocket(b[r1][c1]) || isSprocket(b[r2][c2])) return false;
         if (b[r1][c1].special === "rainbow" || b[r2][c2].special === "rainbow") return true;
         if (b[r1][c1].special === "bomb" || b[r2][c2].special === "bomb") return true;
         var sa = b[r1][c1].special, sb = b[r2][c2].special;
@@ -920,10 +934,10 @@
 
       function shuffleBoard(b) {
         var flat = [];
-        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (b[r][c] && !b[r][c].blocked) flat.push(b[r][c]);
+        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (b[r][c] && !b[r][c].blocked && !isSprinkle(b[r][c]) && !isSprocket(b[r][c])) flat.push(b[r][c]);
         function deal() {
           var k = 0;
-          for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) if (!b[rr][cc].blocked) b[rr][cc] = flat[k++];
+          for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) if (!b[rr][cc].blocked && !isSprinkle(b[rr][cc]) && !isSprocket(b[rr][cc])) b[rr][cc] = flat[k++];
         }
         for (var tries = 0; tries < 60; tries++) {
           for (var i = flat.length - 1; i > 0; i--) {
@@ -1250,19 +1264,19 @@
         { target: 21400, moves: 34 },
         { objective: "jelly", jelly: 38, moves: 36, target: 15000, mask: "cross" },
         { target: 22000, moves: 34, mask: "diamond" },
-        { objective: "jelly", jelly: 40, moves: 36, target: 15400 },
+        { objective: "rescue", flood: 1, cage: 3, moves: 36, target: 15400 },
         { target: 22600, moves: 36, mask: "heart" },
         { objective: "jelly", jelly: 38, moves: 36, target: 15800, mask: "diamond" },
         { target: 23200, moves: 34 },
         { objective: "jelly", jelly: 42, moves: 38, target: 16200, mask: "cross" },
         { target: 23800, moves: 36, mask: "diamond" },
-        { objective: "jelly", jelly: 40, moves: 38, target: 16600, mask: "heart" },
+        { objective: "rescue", flood: 2, cage: 4, moves: 38, target: 16600, mask: "heart" },
         { target: 24400, moves: 36 },
         { objective: "jelly", jelly: 44, moves: 38, target: 17000, mask: "diamond" },
         { target: 25000, moves: 36, mask: "cross" },
         { objective: "jelly", jelly: 42, moves: 38, target: 17400 },
         { target: 25600, moves: 38, mask: "heart" },
-        { objective: "jelly", jelly: 44, moves: 40, target: 17800, mask: "cross" },
+        { objective: "rescue", flood: 2, cage: 5, moves: 40, target: 17800, mask: "cross" },
         { target: 26200, moves: 38, mask: "diamond" },
         { objective: "jelly", jelly: 46, moves: 40, target: 18200, mask: "heart" }
       ];
@@ -1341,6 +1355,7 @@
       var board = null;
       var level = 1, score = 0, moves = 20, target = 500;
       var objective = "score", jelly = null, jellyLeft = 0, jellyTotal = 0, curMask = null;
+      var rescueHp = 0, rescueMax = 0, sprocketFree = false, floodRate = 0;
       var bestScore = 0, levelsCleared = 0, bestChain = 0;
       var selected = null, busy = false, over = false;
       var lastSwap = null, crushing = false, crushSkip = false, finalLevel = false;
@@ -1380,6 +1395,65 @@
         }
       }
 
+      function applyRescueHits(cells) {
+        if (objective !== "rescue") return cells;
+        var sprocketHit = false;
+        var extra = {};
+        for (var kk in cells) {
+          var pp = kk.split(",");
+          var pr = parseInt(pp[0], 10), pc = parseInt(pp[1], 10);
+          if (isSprocket(board[pr][pc])) sprocketHit = true;
+          var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+          for (var di = 0; di < dirs.length; di++) {
+            var nr = pr + dirs[di][0], nc = pc + dirs[di][1];
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+            if (isSprinkle(board[nr][nc])) extra[key(nr, nc)] = true;
+            if (isSprocket(board[nr][nc])) sprocketHit = true;
+          }
+        }
+        for (var ek in extra) cells[ek] = true;
+        if (sprocketHit && !sprocketFree) {
+          rescueHp--;
+          if (rescueHp <= 0) { rescueHp = 0; sprocketFree = true; setDisplay("Sprocket is free!", true); sfxWin(); }
+          else setDisplay("Crack! Sprocket's cage needs " + rescueHp + " more hit" + (rescueHp === 1 ? "" : "s") + ".");
+        }
+        return cells;
+      }
+      function countSprinkles() {
+        var n = 0;
+        if (!board) return 0;
+        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (isSprinkle(board[r][c])) n++;
+        return n;
+      }
+      function spawnFlood() {
+        if (objective !== "rescue" || sprocketFree) return;
+        var spawned = 0, guard = 0;
+        while (spawned < floodRate && countSprinkles() < 14 && guard++ < 40) {
+          var c = Math.floor(Math.random() * COLS);
+          for (var r = 0; r < ROWS; r++) {
+            var t = board[r][c];
+            if (t && !t.blocked && !isSprinkle(t) && !isSprocket(t) && !t.special) { board[r][c] = sprinkleTile(); spawned++; break; }
+          }
+        }
+        if (spawned) setDisplay("Sprinkles are pouring in! Match beside them to pop them — Sprocket's cage needs " + rescueHp + " more hit" + (rescueHp === 1 ? "" : "s") + ".");
+      }
+      function placeRescue(cfg) {
+        rescueMax = rescueHp = cfg.cage || 3;
+        sprocketFree = false;
+        floodRate = cfg.flood || 1;
+        var spots = [];
+        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (board[r][c] && !board[r][c].blocked) spots.push({ r: r, c: c, d: Math.abs(r - 3.5) + Math.abs(c - 3.5) });
+        spots.sort(function (a, b) { return a.d - b.d; });
+        var home = spots[0];
+        board[home.r][home.c] = sprocketTile();
+        var seeded = 0, guard = 0;
+        while (seeded < 3 && guard++ < 60) {
+          var s2 = spots[Math.floor(Math.random() * spots.length)];
+          var t2 = board[s2.r][s2.c];
+          if (t2 && !t2.blocked && !isSprocket(t2) && !isSprinkle(t2)) { board[s2.r][s2.c] = sprinkleTile(); seeded++; }
+        }
+      }
+
       /* ---- DOM layer (guarded so the logic can be tested without a DOM) ---- */
       var el = {};
       function $(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; }
@@ -1392,7 +1466,7 @@
         el.levelsVal = $("levelsVal"); el.chainVal = $("chainVal"); el.shellsVal = $("shellsVal");
         el.overlay = $("overlay"); el.winnerCard = $("winnerCard");
         el.overlayBtn = $("overlayBtn");
-        el.readouts = $("readouts"); el.jellyMeter = $("jellyMeter"); el.jellyVal = $("jellyVal");
+        el.readouts = $("readouts"); el.jellyMeter = $("jellyMeter"); el.jellyVal = $("jellyVal"); el.rescueMeter = $("rescueMeter"); el.rescueVal = $("rescueVal");
         el.gameSection = $("gameSection"); el.mapSection = $("mapSection"); el.mapArea = $("mapArea"); el.mapSection2 = $("mapSection2"); el.mapArea2 = $("mapArea2"); el.mapSection3 = $("mapSection3"); el.mapArea3 = $("mapArea3"); el.mapSection4 = $("mapSection4"); el.mapArea4 = $("mapArea4"); el.mapSection5 = $("mapSection5"); el.mapArea5 = $("mapArea5");
         el.praise = $("praise"); el.praiseWord = $("praiseWord");
         el.confetti = $("confetti"); el.crushBanner = $("crushBanner");
@@ -1505,12 +1579,14 @@
             }
             im.style.display = "";
             gl.style.display = "";
-            var cls = "tile", src = CANDY_IMG[t.type], label = TYPES[t.type].name;
+            var cls = "tile", src = t.type >= 0 ? CANDY_IMG[t.type] : BOMB_IMG, label = t.type >= 0 ? TYPES[t.type].name : "Special";
             if (t.special !== "bomb" && t.special !== "rainbow") cls += " t" + t.type;
             if (t.special === "row") cls += " striped-row";
             else if (t.special === "col") cls += " striped-col";
             else if (t.special === "wrapped") { cls += " wrapped"; label = "Wrapped " + label; }
             else if (t.special === "bomb") { cls += " bomb"; src = BOMB_IMG; label = "Sprinkle Bomb"; }
+            else if (t.special === "sprinkle") { cls += " sprinkle"; src = BOMB_IMG; label = "Sprinkle ball"; }
+            else if (t.special === "sprocket") { cls += " sprocket-trapped"; src = "crush3d/sprocket.png"; label = "Sprocket trapped in a cage"; }
             else if (t.special === "rainbow") { cls += " rainbow"; src = RAINBOW_IMG; label = "Rainbow Cove Wave"; }
             if (selected && selected.r === r && selected.c === c) cls += " selected";
             btn.className = cls;
@@ -1528,7 +1604,16 @@
         el.levelVal.textContent = level;
         el.progressBar.style.width = (objective === "jelly" && jellyTotal > 0)
           ? Math.round((jellyTotal - jellyLeft) / jellyTotal * 100) + "%"
-          : Math.min(100, Math.round(score / target * 100)) + "%";
+          : (objective === "rescue" && rescueMax > 0)
+            ? Math.round((rescueMax - rescueHp) / rescueMax * 100) + "%"
+            : Math.min(100, Math.round(score / target * 100)) + "%";
+        if (el.rescueMeter) {
+          if (objective === "rescue") {
+            el.rescueMeter.style.display = "";
+            el.rescueVal.textContent = rescueHp;
+            if (el.readouts) el.readouts.classList.add("jelly-on");
+          } else el.rescueMeter.style.display = "none";
+        }
         if (el.jellyMeter) {
           if (objective === "jelly") {
             el.jellyMeter.style.display = "";
@@ -1807,10 +1892,13 @@
         jelly = makeJelly(l, cfg, curMask);
         jellyTotal = jellySum(jelly);
         jellyLeft = jellyTotal;
+        rescueHp = 0; rescueMax = 0; sprocketFree = false; floodRate = 0;
+        if (objective === "rescue") placeRescue(cfg);
         selected = null; busy = false; over = false; lastSwap = null; finalLevel = false;
         if (el.overlay) el.overlay.classList.remove("open");
         showScreen("game");
-        if (objective === "jelly") setDisplay("Level " + l + " — clear all the jelly in " + moves + " moves!");
+        if (objective === "rescue") setDisplay("Level " + l + " — Sprocket is trapped! Crack his cage in " + moves + " moves!");
+        else if (objective === "jelly") setDisplay("Level " + l + " — clear all the jelly in " + moves + " moves!");
         else setDisplay("Level " + l + " — " + target + " pts in " + moves + " moves!");
         sfxShout();
         render();
@@ -1820,6 +1908,8 @@
 
       async function onTileClick(r, c) {
         if (busy || over || !board[r][c] || board[r][c].blocked) return;
+        if (isSprinkle(board[r][c])) { setDisplay("Sprinkle ball — match candies next to it to pop it!"); return; }
+        if (isSprocket(board[r][c])) { setDisplay("Sprocket is trapped — match candies next to his cage to crack it!"); return; }
         if (!selected) { selected = { r: r, c: c }; sfxClick(); render(); return; }
         if (selected.r === r && selected.c === c) { selected = null; sfxClick(); render(); return; }
         if (!isAdjacent(selected.r, selected.c, r, c)) { selected = { r: r, c: c }; sfxClick(); render(); return; }
@@ -1831,7 +1921,7 @@
       async function attemptSwap(r1, c1, r2, c2) {
         if (busy || over) return false;
         var a = board[r1][c1], b = board[r2][c2];
-        if (!a || !b || a.blocked || b.blocked) return false;
+        if (!a || !b || a.blocked || b.blocked || isSprinkle(a) || isSprinkle(b) || isSprocket(a) || isSprocket(b)) return false;
         var spA = a.special === "rainbow" || a.special === "bomb";
         var spB = b.special === "rainbow" || b.special === "bomb";
         var usesSpecial = spA || spB;
@@ -2072,7 +2162,7 @@
               }
             }
           }
-          var cells = expandWithSpecials(board, found.cells);
+          var cells = applyRescueHits(expandWithSpecials(board, found.cells));
           var wrappedPops = [];
           for (var k3 in cells) {
             var p3 = k3.split(",");
@@ -2101,7 +2191,7 @@
           for (var k in cells) {
             var parts = k.split(",");
             var br = parseInt(parts[0], 10), bc = parseInt(parts[1], 10);
-            if (board[br][bc] && !board[br][bc].blocked) board[br][bc] = null;
+            if (board[br][bc] && !board[br][bc].blocked && !(isSprocket(board[br][bc]) && !sprocketFree)) board[br][bc] = null;
           }
           if (create) board[create.cell.r][create.cell.c] = { type: create.type, special: create.special };
           applyGravity(board);
@@ -2121,7 +2211,7 @@
                 }
               }
             }
-            again = expandWithSpecials(board, again);
+            again = applyRescueHits(expandWithSpecials(board, again));
             var gained2 = Object.keys(again).length * 20 * chainNow;
             score += gained2;
             if (score > bestScore) bestScore = score;
@@ -2134,7 +2224,7 @@
             for (var k4 in again) {
               var p4 = k4.split(",");
               var xr = parseInt(p4[0], 10), xc = parseInt(p4[1], 10);
-              if (board[xr][xc] && !board[xr][xc].blocked) board[xr][xc] = null;
+              if (board[xr][xc] && !board[xr][xc].blocked && !(isSprocket(board[xr][xc]) && !sprocketFree)) board[xr][xc] = null;
             }
             applyGravity(board);
             var fresh2 = refillBoard(board);
@@ -2147,6 +2237,7 @@
       }
 
       async function clearCells(cells, pts) {
+        cells = applyRescueHits(cells);
         markTiles(cells, "pop");
         fxClear(cells, pts || Object.keys(cells).length * 20);
         await sleep(180);
@@ -2154,7 +2245,7 @@
         for (var k in cells) {
           var parts = k.split(",");
           var rr = parseInt(parts[0], 10), cc = parseInt(parts[1], 10);
-          if (board[rr][cc] && !board[rr][cc].blocked) board[rr][cc] = null;
+          if (board[rr][cc] && !board[rr][cc].blocked && !(isSprocket(board[rr][cc]) && !sprocketFree)) board[rr][cc] = null;
         }
         applyGravity(board);
         var fresh = refillBoard(board);
@@ -2219,7 +2310,7 @@
       }
 
       function starsForLevel() {
-        if (objective === "jelly") {
+        if (objective === "jelly" || objective === "rescue") {
           if (score >= Math.round(target * 1.3)) return 3;
           if (score >= Math.round(target * 0.7)) return 2;
           return 1;
@@ -2243,7 +2334,7 @@
       ];
 
       function endTurnCheck() {
-        var won = objective === "jelly" ? jellyLeft <= 0 : score >= target;
+        var won = objective === "jelly" ? jellyLeft <= 0 : objective === "rescue" ? sprocketFree : score >= target;
         if (won) {
           over = true;
           levelsCleared++;
@@ -2271,12 +2362,15 @@
           showLosePanel();
           return;
         }
+        if (objective === "rescue") { spawnFlood(); render(); }
         if (!hasPossibleMove(board)) {
           shuffleBoard(board);
           render();
           setDisplay("No moves left — board shuffled!");
         } else if (objective === "jelly") {
           setDisplay("Keep crushing! " + jellyLeft + " jelly left, " + moves + " moves.");
+        } else if (objective === "rescue") {
+          setDisplay("Keep crushing! Sprocket's cage needs " + rescueHp + " more hit" + (rescueHp === 1 ? "" : "s") + ", " + moves + " moves.");
         } else {
           setDisplay("Keep crushing! " + moves + " moves left.");
         }
@@ -2362,7 +2456,7 @@
               ? '<p class="wc-shells">\uD83D\uDC1A +' + award + ' trophy shell' + (award > 1 ? 's' : '') + '!</p>' +
                 '<p class="wc-detail">Trophy shells: \uD83D\uDC1A ' + (progress.shells || 0) + ' of ' + (LEVELS.length * 3) + ' — pure glory, not farm money.</p>'
               : '<p class="wc-detail">No new trophy shells — beat your own stars on this level to earn more.</p>') +
-            '<p class="wc-detail">' + (objective === "jelly" ? "All the jelly is gone" : "Target was " + target) + (spareMoves > 0 ? ' — Shell Crush turned your ' + spareMoves + ' spare moves into bonus blasts!' : ' — cleared right down to the last move!') + '</p>' +
+            '<p class="wc-detail">' + (objective === "jelly" ? "All the jelly is gone" : objective === "rescue" ? "Sprocket is free" : "Target was " + target) + (spareMoves > 0 ? ' — Shell Crush turned your ' + spareMoves + ' spare moves into bonus blasts!' : ' — cleared right down to the last move!') + '</p>' +
             '<p class="wc-host">Sprocket: &ldquo;' + WIN_LINES[level % WIN_LINES.length] + '&rdquo;</p>' +
             '<p class="wc-detail">That clear is just for you — enjoy it!</p>';
           var starEls = el.winnerCard.querySelectorAll(".star");
@@ -2386,8 +2480,8 @@
           el.winnerCard.innerHTML =
             '<img class="wc-mascot" src="crush3d/sprocket.png" alt="Sprocket" />' +
             '<p class="sub">Cove Crush</p><h2>Out of moves!</h2>' +
-            '<div class="wc-amount">' + (objective === "jelly" ? jellyLeft + ' jelly left' : score + ' / ' + target) + '</div>' +
-            '<p class="wc-detail">' + (objective === "jelly" ? "The jelly held on this time — give Level " + level + " another go!" : "So close — give Level " + level + " another go!") + '</p>' +
+            '<div class="wc-amount">' + (objective === "jelly" ? jellyLeft + ' jelly left' : objective === "rescue" ? rescueHp + ' cage hits left' : score + ' / ' + target) + '</div>' +
+            '<p class="wc-detail">' + (objective === "jelly" ? "The jelly held on this time — give Level " + level + " another go!" : objective === "rescue" ? "Sprocket is still trapped — give Level " + level + " another go!" : "So close — give Level " + level + " another go!") + '</p>' +
             '<p class="wc-host">Sprocket: &ldquo;' + LOSE_LINES[level % LOSE_LINES.length] + '&rdquo;</p>';
         }
         if (el.overlayBtn) el.overlayBtn.textContent = "Try again";
@@ -2399,7 +2493,7 @@
         if (!el.overlay) return;
         sfxClick();
         el.overlay.classList.remove("open");
-        var won = objective === "jelly" ? jellyLeft <= 0 : score >= target;
+        var won = objective === "jelly" ? jellyLeft <= 0 : objective === "rescue" ? sprocketFree : score >= target;
         if (won && !finalLevel) startLevel(level + 1);
         else if (won) showScreen("map");
         else startLevel(level);
@@ -2459,7 +2553,7 @@
           sfxArpeggio: sfxArpeggio, sfxPowerUp: sfxPowerUp, sfxBoom: sfxBoom,
           sfxBombZap: sfxBombZap, sfxPraise: sfxPraise,
           startMusic: startMusic, stopMusic: stopMusic,
-          getState: function () { return { level: level, score: score, moves: moves, target: target, over: over, objective: objective, jellyLeft: jellyLeft }; }
+          getState: function () { return { level: level, score: score, moves: moves, target: target, over: over, objective: objective, jellyLeft: jellyLeft, rescueHp: rescueHp, sprocketFree: sprocketFree, sprinkles: countSprinkles() }; }
         };
       }
 
