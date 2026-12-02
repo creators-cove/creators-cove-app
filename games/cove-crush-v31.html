@@ -80,6 +80,7 @@
       #gameSection.theme-2 { background-image: linear-gradient(rgba(255, 250, 238, 0.52), rgba(255, 250, 238, 0.52)), url("crush3d/map-bg-b.jpg"); }
       #gameSection.theme-3 { background-image: linear-gradient(rgba(255, 250, 238, 0.52), rgba(255, 250, 238, 0.52)), url("crush3d/map-bg-c.jpg"); }
       #gameSection.theme-4 { background-image: linear-gradient(rgba(255, 250, 244, 0.60), rgba(255, 250, 244, 0.60)), url("crush3d/map-bg-d.jpg"); }
+      #gameSection.theme-5 { background-image: linear-gradient(rgba(255, 250, 244, 0.55), rgba(255, 250, 244, 0.55)), url("crush3d/map-bg-e.jpg"); }
       .marquee { text-align: center; padding: 2px 0 0; }
       .marquee h1 {
         font-family: "Fredoka", sans-serif; font-weight: 700;
@@ -490,6 +491,10 @@
       .map-area.board4 {
         background: #ffe3f4 url("crush3d/map-bg-d.jpg") center 30% / cover no-repeat;
       }
+      .map-wrap.board5 { margin-top: 20px; }
+      .map-area.board5 {
+        background: #dff3fb url("crush3d/map-bg-e.jpg") center 30% / cover no-repeat;
+      }
       .map-node {
         border: 3px solid #ffffff;
         box-shadow: 0 5px 12px rgba(60, 20, 50, 0.4), inset 0 -4px 8px rgba(0,0,0,0.22), inset 0 3px 5px rgba(255,255,255,0.55);
@@ -533,6 +538,7 @@
       .board-frame.theme-2 { background-image: linear-gradient(rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.20)), url("crush3d/map-bg-b.jpg"); }
       .board-frame.theme-3 { background-image: linear-gradient(rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.20)), url("crush3d/map-bg-c.jpg"); }
       .board-frame.theme-4 { background-image: linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.38)), url("crush3d/map-bg-d.jpg"); }
+      .board-frame.theme-5 { background-image: linear-gradient(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.30)), url("crush3d/map-bg-e.jpg"); }
       .board-frame.bounce { animation: frameBounce 0.5s ease; }
       @keyframes frameBounce {
         0% { transform: scale(1); }
@@ -664,6 +670,12 @@
         <h2>🌈 Board 4 · Rainbow Land</h2>
         <p class="map-sub">Past the beach, the path turns to sparkles — welcome to unicorn country! The trail winds up the rainbow meadow to the Rainbow Castle.</p>
         <div class="map-area board4" id="mapArea4"></div>
+      </section>
+
+      <section class="map-wrap board5" id="mapSection5" style="display:none" aria-label="Board 5 level map">
+        <h2>❄️ Board 5 · Snowfall Shore</h2>
+        <p class="map-sub">Snow is falling on the Cove! The trail climbs through the pines to the big red candy house at the top of the hill.</p>
+        <div class="map-area board5" id="mapArea5"></div>
       </section>
 
       <section class="panel" aria-label="Your session">
@@ -1234,7 +1246,25 @@
         { target: 20200, moves: 34, mask: "heart" },
         { objective: "jelly", jelly: 44, moves: 36, target: 14200, mask: "cross" },
         { target: 20800, moves: 36, mask: "diamond" },
-        { objective: "jelly", jelly: 42, moves: 38, target: 14600, mask: "heart" }
+        { objective: "jelly", jelly: 42, moves: 38, target: 14600, mask: "heart" },
+        { target: 21400, moves: 34 },
+        { objective: "jelly", jelly: 38, moves: 36, target: 15000, mask: "cross" },
+        { target: 22000, moves: 34, mask: "diamond" },
+        { objective: "jelly", jelly: 40, moves: 36, target: 15400 },
+        { target: 22600, moves: 36, mask: "heart" },
+        { objective: "jelly", jelly: 38, moves: 36, target: 15800, mask: "diamond" },
+        { target: 23200, moves: 34 },
+        { objective: "jelly", jelly: 42, moves: 38, target: 16200, mask: "cross" },
+        { target: 23800, moves: 36, mask: "diamond" },
+        { objective: "jelly", jelly: 40, moves: 38, target: 16600, mask: "heart" },
+        { target: 24400, moves: 36 },
+        { objective: "jelly", jelly: 44, moves: 38, target: 17000, mask: "diamond" },
+        { target: 25000, moves: 36, mask: "cross" },
+        { objective: "jelly", jelly: 42, moves: 38, target: 17400 },
+        { target: 25600, moves: 38, mask: "heart" },
+        { objective: "jelly", jelly: 44, moves: 40, target: 17800, mask: "cross" },
+        { target: 26200, moves: 38, mask: "diamond" },
+        { objective: "jelly", jelly: 46, moves: 40, target: 18200, mask: "heart" }
       ];
       var SAVE_KEY = "cove-crush-progress-v1";
       var progress = { unlocked: 1, stars: {}, shells: 0 };
@@ -1363,7 +1393,7 @@
         el.overlay = $("overlay"); el.winnerCard = $("winnerCard");
         el.overlayBtn = $("overlayBtn");
         el.readouts = $("readouts"); el.jellyMeter = $("jellyMeter"); el.jellyVal = $("jellyVal");
-        el.gameSection = $("gameSection"); el.mapSection = $("mapSection"); el.mapArea = $("mapArea"); el.mapSection2 = $("mapSection2"); el.mapArea2 = $("mapArea2"); el.mapSection3 = $("mapSection3"); el.mapArea3 = $("mapArea3"); el.mapSection4 = $("mapSection4"); el.mapArea4 = $("mapArea4");
+        el.gameSection = $("gameSection"); el.mapSection = $("mapSection"); el.mapArea = $("mapArea"); el.mapSection2 = $("mapSection2"); el.mapArea2 = $("mapArea2"); el.mapSection3 = $("mapSection3"); el.mapArea3 = $("mapArea3"); el.mapSection4 = $("mapSection4"); el.mapArea4 = $("mapArea4"); el.mapSection5 = $("mapSection5"); el.mapArea5 = $("mapArea5");
         el.praise = $("praise"); el.praiseWord = $("praiseWord");
         el.confetti = $("confetti"); el.crushBanner = $("crushBanner");
         el.fxLayer = $("fxLayer");
@@ -1546,6 +1576,7 @@
         if (el.mapSection2) el.mapSection2.style.display = which === "map" ? "" : "none";
         if (el.mapSection3) el.mapSection3.style.display = which === "map" ? "" : "none";
         if (el.mapSection4) el.mapSection4.style.display = which === "map" ? "" : "none";
+        if (el.mapSection5) el.mapSection5.style.display = which === "map" ? "" : "none";
         if (which === "map") buildMap();
       }
 
@@ -1553,7 +1584,8 @@
         renderMapInto(el.mapArea, 1, 18);
         renderMapInto(el.mapArea2, 19, 36);
         renderMapInto(el.mapArea3, 37, 54);
-        renderMapInto(el.mapArea4, 55, LEVELS.length);
+        renderMapInto(el.mapArea4, 55, 72);
+        renderMapInto(el.mapArea5, 73, LEVELS.length);
         var cur = document.querySelector(".map-node.current");
         if (cur && el.mapSection && el.mapSection.style.display !== "none") {
           setTimeout(function () { try { cur.scrollIntoView({ block: "center" }); } catch (e) {} }, 60);
@@ -1754,13 +1786,13 @@
       function startLevel(l) {
         if (busy) return;
         level = l;
-        var themeCls = "theme-" + (l <= 18 ? 1 : l <= 36 ? 2 : l <= 54 ? 3 : 4);
+        var themeCls = "theme-" + (l <= 18 ? 1 : l <= 36 ? 2 : l <= 54 ? 3 : l <= 72 ? 4 : 5);
         if (el.boardFrame) {
-          el.boardFrame.classList.remove("theme-1", "theme-2", "theme-3", "theme-4");
+          el.boardFrame.classList.remove("theme-1", "theme-2", "theme-3", "theme-4", "theme-5");
           el.boardFrame.classList.add(themeCls);
         }
         if (el.gameSection) {
-          el.gameSection.classList.remove("theme-1", "theme-2", "theme-3", "theme-4");
+          el.gameSection.classList.remove("theme-1", "theme-2", "theme-3", "theme-4", "theme-5");
           el.gameSection.classList.add(themeCls);
         }
         var cfg = levelConfig(l);
