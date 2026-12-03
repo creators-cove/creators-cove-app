@@ -339,6 +339,15 @@
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(4, 40, 56, 0.18);
       }
       .controls { gap: 8px; }
+      .helpers { display: flex; gap: 8px; margin-top: 12px; }
+      .helper { flex: 1; background: rgba(255,255,255,0.94); border: 2px solid rgba(255,255,255,0.65); border-radius: 14px; padding: 6px 4px 7px; text-align: center; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.25); font-family: inherit; }
+      .helper img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto; }
+      .helper .hname { font-size: 0.74rem; font-weight: 800; color: #173a4d; margin-top: 2px; }
+      .helper .hbar { height: 8px; background: #dcebf2; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+      .helper .hbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3ec3dc, #ffc93c); transition: width 0.3s; }
+      .helper .hpower { font-size: 0.62rem; color: #4a6b7d; margin-top: 2px; }
+      .helper.ready { border-color: #ffc93c; animation: helperPulse 0.7s ease-in-out infinite alternate; }
+      @keyframes helperPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
       .controls .side-btn { font-size: 0.85rem; white-space: nowrap; padding: 0 4px; }
       /* Jelly counters: compact when the jelly meter joins the row */
       .readouts.jelly-on { gap: 6px; }
@@ -649,6 +658,13 @@
           <div class="crush-banner" id="crushBanner"><span>🐚 SHELL CRUSH!</span></div>
         </div>
 
+        <div class="helpers" id="helpers" aria-label="Crew helpers">
+          <button class="helper" type="button" data-h="0"><img src="crew/kim.jpg" alt="Kim" /><div class="hname">Kim</div><div class="hbar"><i id="hb0"></i></div><div class="hpower">Paint Splash</div></button>
+          <button class="helper" type="button" data-h="1"><img src="crew/sandy.jpg" alt="Sandy" /><div class="hname">Sandy</div><div class="hbar"><i id="hb1"></i></div><div class="hpower">Wave</div></button>
+          <button class="helper" type="button" data-h="2"><img src="crew/trish.jpg" alt="Trish" /><div class="hname">Trish</div><div class="hbar"><i id="hb2"></i></div><div class="hpower">Hex Zap</div></button>
+          <button class="helper" type="button" data-h="3"><img src="crew/gladys.jpg" alt="Gladys" /><div class="hname">Gladys</div><div class="hbar"><i id="hb3"></i></div><div class="hpower">Bomb Drop</div></button>
+        </div>
+
         <div class="controls">
           <button class="side-btn" id="shuffleBtn" type="button">🔀 Shuffle</button>
           <button class="side-btn" id="hintBtn" type="button">💡 Hint</button>
@@ -697,6 +713,7 @@
         <p>Tap a tile, then tap a tile next to it to swap them. If the swap makes a match of <strong>3 or more of the same tile in a row</strong>, they pop, the tiles above fall down, and new tiles drop in — chains can keep matching all on their own!</p>
         <p><strong>Match 4</strong> in a row and you get a striped tile — match it and it clears its whole row or column. <strong>Smash two striped tiles together</strong> — any two, whatever they are — and both fire at once, each clearing the line it faces. Make an <strong>L or T shape</strong> and you get a <strong>wrapped candy</strong> — match it and it blows up the 3×3 around it, then blows up again! <strong>Match 5</strong> and you get a <strong>Sprinkle Bomb</strong> — swap it with any tile and it zaps every tile of that type at once. Swap it with a <strong>wrapped candy</strong> and every tile of that type turns wrapped, then they all detonate. <strong>Smash two Sprinkle Bombs together</strong> and the whole board goes — every last candy.</p>
         <p><strong>Wrapped candies</strong> (from L and T matches) pop big: smash one into a <strong>striped tile</strong> and the stripe goes giant — three rows and three columns at once. Smash <strong>two wrapped together</strong> for a double mega-blast.</p>
+        <p><strong>Crew helpers:</strong> Kim, Sandy, Trish and Gladys help while you play. Matching a girl's candy fills her meter — Paint Palettes for Kim, Waves for Sandy, Anchors for Trish, Pearls for Gladys. When a meter is full and her portrait pulses, tap her to fire her power for free: Kim splashes a 3×3 patch, Sandy washes out a whole column, Trish zaps random candies, and Gladys has Sprocket drop a Sprinkle Bomb on the board.</p>
         <p>On <strong>rescue levels</strong>, Sprocket is trapped in a cage and sprinkle balls keep pouring in from the top. Match candies next to the cage to crack it open, and match beside sprinkle balls to pop them before they take over the board.</p>
         <p>Some levels ask you to <strong>clear the jelly</strong> instead of chasing points — match candies sitting on the blue jelly squares to melt it away before your moves run out. Win with moves to spare and Sprocket spends them on a <strong>Shell Crush</strong> bonus round of free blasts!</p>
         <p>🎵 The <strong>Cove Crush tune</strong> plays while you play — and it dips down on its own whenever Sprocket talks, so you never miss a word of his bragging.</p>
@@ -1359,6 +1376,13 @@
       var bestScore = 0, levelsCleared = 0, bestChain = 0;
       var selected = null, busy = false, over = false;
       var lastSwap = null, crushing = false, crushSkip = false, finalLevel = false;
+      var HELPERS = [
+        { name: "Kim", type: 3, need: 16, power: "Paint Splash" },
+        { name: "Sandy", type: 5, need: 16, power: "Wave" },
+        { name: "Trish", type: 4, need: 14, power: "Hex Zap" },
+        { name: "Gladys", type: 2, need: 20, power: "Bomb Drop" }
+      ];
+      var helperCharge = [0, 0, 0, 0];
 
       function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
@@ -1393,6 +1417,113 @@
           var r = parseInt(p[0], 10), c = parseInt(p[1], 10);
           if (jelly[r] && jelly[r][c] > 0) { jelly[r][c]--; jellyLeft--; }
         }
+      }
+
+      function chargeHelpers(cells) {
+        for (var k in cells) {
+          var p = k.split(",");
+          var r = parseInt(p[0], 10), c = parseInt(p[1], 10);
+          var t = board[r] && board[r][c];
+          if (!t || t.blocked || t.type < 0) continue;
+          for (var i = 0; i < HELPERS.length; i++) {
+            if (HELPERS[i].type === t.type) helperCharge[i] = Math.min(HELPERS[i].need, helperCharge[i] + 1);
+          }
+        }
+      }
+      function renderHelpers() {
+        if (typeof document === "undefined") return;
+        for (var i = 0; i < HELPERS.length; i++) {
+          var bar = document.getElementById("hb" + i);
+          if (bar) bar.style.width = Math.round(helperCharge[i] / HELPERS[i].need * 100) + "%";
+          var btn = document.querySelector('.helper[data-h="' + i + '"]');
+          if (btn) btn.classList.toggle("ready", helperCharge[i] >= HELPERS[i].need);
+        }
+      }
+      function helperCellValue(r, c) {
+        var t = board[r][c];
+        if (!t || t.blocked || isSprocket(t)) return -99;
+        var v = 1;
+        if (jelly && jelly[r] && jelly[r][c] > 0) v += 3 * jelly[r][c];
+        if (t.special) v += 2;
+        return v;
+      }
+      function helperEndCheck() {
+        var won = objective === "jelly" ? jellyLeft <= 0 : objective === "rescue" ? sprocketFree : score >= target;
+        if (won || moves <= 0) { endTurnCheck(); return; }
+        if (!hasPossibleMove(board)) {
+          shuffleBoard(board);
+          render();
+          setDisplay("No moves left \u2014 board shuffled!");
+        }
+      }
+      async function fireHelper(i) {
+        if (busy || over || !board || helperCharge[i] < HELPERS[i].need) return;
+        busy = true;
+        helperCharge[i] = 0;
+        selected = null;
+        var h = HELPERS[i];
+        if (i === 3) {
+          var plains = [];
+          for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+            var t = board[r][c];
+            if (t && !t.blocked && !t.special && t.type >= 0) plains.push({ r: r, c: c });
+          }
+          if (plains.length) {
+            var pick = plains[Math.floor(Math.random() * plains.length)];
+            board[pick.r][pick.c] = { type: board[pick.r][pick.c].type, special: "bomb" };
+            sfxPowerUp();
+            setDisplay("Gladys sent Sprocket in \u2014 Sprinkle Bomb placed!", true);
+            showPraise(2);
+          }
+          busy = false;
+          render();
+          return;
+        }
+        var cells = {};
+        if (i === 0) {
+          var best = -1e9, br = 3, bc = 3;
+          for (var r2 = 0; r2 < ROWS; r2++) for (var c2 = 0; c2 < COLS; c2++) {
+            var sum = 0;
+            for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+              var rr = r2 + dr, cc = c2 + dc;
+              if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) sum += helperCellValue(rr, cc);
+            }
+            if (sum > best) { best = sum; br = r2; bc = c2; }
+          }
+          for (var dr2 = -1; dr2 <= 1; dr2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+            var r3 = br + dr2, c3 = bc + dc2;
+            if (r3 >= 0 && r3 < ROWS && c3 >= 0 && c3 < COLS && board[r3][c3] && !board[r3][c3].blocked && !isSprocket(board[r3][c3])) cells[key(r3, c3)] = true;
+          }
+        } else if (i === 1) {
+          var bestC = -1e9, bcol = 0;
+          for (var c4 = 0; c4 < COLS; c4++) {
+            var s2 = 0;
+            for (var r4 = 0; r4 < ROWS; r4++) s2 += helperCellValue(r4, c4);
+            if (s2 > bestC) { bestC = s2; bcol = c4; }
+          }
+          for (var r5 = 0; r5 < ROWS; r5++) {
+            if (board[r5][bcol] && !board[r5][bcol].blocked && !isSprocket(board[r5][bcol])) cells[key(r5, bcol)] = true;
+          }
+        } else {
+          var spots = [];
+          for (var r6 = 0; r6 < ROWS; r6++) for (var c6 = 0; c6 < COLS; c6++) {
+            if (board[r6][c6] && !board[r6][c6].blocked && !isSprocket(board[r6][c6])) spots.push({ r: r6, c: c6, v: helperCellValue(r6, c6) + Math.random() * 2 });
+          }
+          spots.sort(function (a, b) { return b.v - a.v; });
+          for (var s3 = 0; s3 < Math.min(6, spots.length); s3++) cells[key(spots[s3].r, spots[s3].c)] = true;
+        }
+        cells = expandWithSpecials(board, cells);
+        var gained = Object.keys(cells).length * 20;
+        score += gained;
+        if (score > bestScore) bestScore = score;
+        sfxBoom();
+        showPraise(2);
+        setDisplay(h.name + "'s " + h.power + "! +" + gained, true);
+        await clearCells(cells, gained);
+        await cascade(1);
+        busy = false;
+        render();
+        helperEndCheck();
       }
 
       function applyRescueHits(cells) {
@@ -1508,6 +1639,7 @@
           el.boardFrame.addEventListener("pointerdown", function () { if (crushing) crushSkip = true; });
         }
         var sh = $("shuffleBtn"); if (sh) sh.addEventListener("click", onShuffle);
+        if (typeof document !== "undefined") { var hbtns = document.querySelectorAll(".helper"); for (var hb = 0; hb < hbtns.length; hb++) { (function (btn) { btn.addEventListener("click", function () { fireHelper(parseInt(btn.dataset.h, 10)); }); })(hbtns[hb]); } }
         var hi = $("hintBtn"); if (hi) hi.addEventListener("click", onHint);
         var ng = $("newGameBtn"); if (ng) ng.addEventListener("click", function () { sfxClick(); startLevel(1); });
         var mb = $("mapBtn"); if (mb) mb.addEventListener("click", function () { if (busy) return; sfxClick(); showScreen("map"); });
@@ -1637,6 +1769,7 @@
         el.levelsVal.textContent = levelsCleared;
         el.chainVal.textContent = bestChain;
         if (el.shellsVal) el.shellsVal.textContent = "🐚 " + (progress.shells || 0) + " / " + (LEVELS.length * 3);
+        renderHelpers();
       }
 
       function setDisplay(msg, big) {
@@ -1893,6 +2026,7 @@
         jellyTotal = jellySum(jelly);
         jellyLeft = jellyTotal;
         rescueHp = 0; rescueMax = 0; sprocketFree = false; floodRate = 0;
+        helperCharge = [0, 0, 0, 0];
         if (objective === "rescue") placeRescue(cfg);
         selected = null; busy = false; over = false; lastSwap = null; finalLevel = false;
         if (el.overlay) el.overlay.classList.remove("open");
@@ -2163,6 +2297,7 @@
             }
           }
           var cells = applyRescueHits(expandWithSpecials(board, found.cells));
+          chargeHelpers(cells);
           var wrappedPops = [];
           for (var k3 in cells) {
             var p3 = k3.split(",");
@@ -2212,6 +2347,7 @@
               }
             }
             again = applyRescueHits(expandWithSpecials(board, again));
+            chargeHelpers(again);
             var gained2 = Object.keys(again).length * 20 * chainNow;
             score += gained2;
             if (score > bestScore) bestScore = score;
@@ -2238,6 +2374,7 @@
 
       async function clearCells(cells, pts) {
         cells = applyRescueHits(cells);
+        chargeHelpers(cells);
         markTiles(cells, "pop");
         fxClear(cells, pts || Object.keys(cells).length * 20);
         await sleep(180);
