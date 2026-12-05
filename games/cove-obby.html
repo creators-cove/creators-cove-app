@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cove Obby — Build &amp; Jump</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eaf6fb;color:#173a4d}
+header{padding:10px 14px;display:flex;gap:10px;align-items:center}header a{color:#0b6e8c;font-weight:700;text-decoration:none}
+h1{font-size:1.15rem;margin:0}.wrap{max-width:430px;margin:0 auto;padding:0 10px 24px}
+canvas{display:block;width:100%;background:linear-gradient(#bfe9ff,#eaf9ff);border:3px solid #173a4d;border-radius:14px;touch-action:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}button{border:2px solid #173a4d;background:#fff;color:#173a4d;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
+button.on{background:#ffd98a}button.big{background:#37b24d;color:#fff;border-color:#1e7a34}
+.controls{display:flex;justify-content:space-between;margin-top:8px}.controls button{width:31%;padding:16px 0;font-size:1.3rem}
+#msg{min-height:22px;font-weight:700;text-align:center;margin:6px 0}textarea{width:100%;border-radius:10px;border:2px solid #9fc6d8;padding:8px}
+</style></head><body>
+<header><a href="../index.html">← Back to Cove</a><h1>🏃 Cove Obby</h1></header>
+<div class="wrap">
+<div id="msg">Build a course, then jump it!</div>
+<canvas id="cv" width="360" height="480"></canvas>
+<div class="row" id="tools"></div>
+<div class="row">
+<button id="playBtn" class="big">▶ Play my course</button>
+<button id="starterBtn">Starter course</button>
+<button id="clearBtn">Clear</button>
+</div>
+<div class="controls"><button id="leftBtn">◀</button><button id="jumpBtn">⬆</button><button id="rightBtn">▶</button></div>
+<p><b>Share your course:</b> copy this code and send it to a Cove friend. Paste a friend's code and tap Load.</p>
+<textarea id="code" rows="3"></textarea>
+<div class="row"><button id="copyBtn">Copy code</button><button id="loadBtn">Load code</button></div>
+<p id="wins"></p>
+</div>
+<script>
+var W=12,H=16,T=30,KEY="cove-obby-v1";
+var grid=[],tool="#",playing=false,px=0,py=0,vx=0,vy=0,ground=false,keys={};
+var TOOLS=[["#","🧱 Block"],["^","🔺 Spike"],["S","🌀 Spring"],["G","🏁 Goal"],["P","🚩 Start"],[".","🧽 Erase"]];
+function starter(){grid=[];for(var y=0;y<H;y++){var r="";for(var x=0;x<W;x++)r+=".";grid.push(r);}
+function set(x,y,c){grid[y]=grid[y].substring(0,x)+c+grid[y].substring(x+1);}
+for(var x=0;x<W;x++)set(x,15,"#");set(1,14,"P");set(3,12,"#");set(4,12,"#");set(6,10,"#");set(7,10,"#");set(6,9,"^");set(9,8,"#");set(10,8,"#");set(5,14,"S");set(10,6,"G");set(9,7,"#");set(10,7,"#");}
+function save(){try{var d=JSON.parse(localStorage.getItem(KEY))||{};d.grid=grid;localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}paintWins();}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.grid&&d.grid.length===H){grid=d.grid;return;}}catch(e){}starter();}
+function wins(){try{return (JSON.parse(localStorage.getItem(KEY))||{}).wins||0;}catch(e){return 0;}}
+function paintWins(){document.getElementById("wins").textContent="🏆 Courses beaten: "+wins();}
+function cell(x,y){if(x<0||y<0||x>=W||y>=H)return "#";return grid[y][x];}
+function findStart(){for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(grid[y][x]==="P")return{x:x*T+3,y:y*T+2};return{x:33,y:422};}
+function reset(){var s=findStart();px=s.x;py=s.y;vx=0;vy=0;}
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function draw(){
+ ctx.clearRect(0,0,360,480);
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){var c=grid[y][x];
+  if(c==="#"){ctx.fillStyle="#8a5a33";ctx.fillRect(x*T,y*T,T,T);ctx.fillStyle="#37b24d";ctx.fillRect(x*T,y*T,T,7);}
+  else if(c==="^"){ctx.fillStyle="#e5484d";ctx.beginPath();ctx.moveTo(x*T+3,y*T+27);ctx.lineTo(x*T+15,y*T+5);ctx.lineTo(x*T+27,y*T+27);ctx.fill();}
+  else if(c==="S"){ctx.font="24px serif";ctx.fillText("🌀",x*T+3,y*T+25);}
+  else if(c==="G"){ctx.font="24px serif";ctx.fillText("🏁",x*T+3,y*T+25);}
+  else if(c==="P"){ctx.font="22px serif";ctx.fillText("🚩",x*T+4,y*T+24);}
+ }
+ if(playing){ctx.font="26px serif";ctx.fillText("🤖",px,py+24);}
+}
+function solid(x,y){return cell(Math.floor(x/T),Math.floor(y/T))==="#";}
+function step(){
+ if(!playing)return;
+ vx=(keys.l?-2.6:0)+(keys.r?2.6:0);
+ vy=Math.min(vy+0.55,11);
+ px+=vx;
+ if(vx>0&&solid(px+24,py+4)||vx>0&&solid(px+24,py+20))px=Math.floor((px+24)/T)*T-24;
+ if(vx<0&&solid(px,py+4)||vx<0&&solid(px,py+20))px=(Math.floor(px/T)+1)*T;
+ py+=vy;ground=false;
+ if(vy>0&&(solid(px+3,py+24)||solid(px+21,py+24))){py=Math.floor((py+24)/T)*T-24;vy=0;ground=true;}
+ if(vy<0&&(solid(px+3,py)||solid(px+21,py))){py=(Math.floor(py/T)+1)*T;vy=0;}
+ var cx=cell(Math.floor((px+12)/T),Math.floor((py+22)/T));
+ if(cx==="^"){reset();msg("Ouch! Back to the start.");}
+ if(cx==="S"){vy=-12;}
+ if(cx==="G"){playing=false;document.getElementById("playBtn").textContent="▶ Play my course";
+  try{var d=JSON.parse(localStorage.getItem(KEY))||{};d.wins=(d.wins||0)+1;d.grid=grid;localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
+  msg("🏁 You beat the course!");paintWins();}
+ draw();requestAnimationFrame(step);
+}
+function msg(t){document.getElementById("msg").textContent=t;}
+var tools=document.getElementById("tools");
+TOOLS.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];if(t[0]===tool)b.className="on";
+ b.onclick=function(){tool=t[0];tools.querySelectorAll("button").forEach(function(x){x.className="";});b.className="on";};tools.appendChild(b);});
+function pos(e){var r=cv.getBoundingClientRect();var cx=(e.touches?e.touches[0].clientX:e.clientX),cy=(e.touches?e.touches[0].clientY:e.clientY);
+ return{x:Math.floor((cx-r.left)/r.width*W),y:Math.floor((cy-r.top)/r.height*H)};}
+function paint(e){if(playing)return;var p=pos(e);if(p.x<0||p.y<0||p.x>=W||p.y>=H)return;
+ if(tool==="P"||tool==="G"){for(var y=0;y<H;y++)grid[y]=grid[y].split(tool).join(".");}
+ grid[p.y]=grid[p.y].substring(0,p.x)+tool+grid[p.y].substring(p.x+1);save();draw();}
+var painting=false;
+cv.addEventListener("pointerdown",function(e){painting=true;paint(e);});
+cv.addEventListener("pointermove",function(e){if(painting)paint(e);});
+window.addEventListener("pointerup",function(){painting=false;});
+document.getElementById("playBtn").onclick=function(){playing=!playing;this.textContent=playing?"⏹ Stop":"▶ Play my course";if(playing){reset();msg("Run to the flag!");step();}draw();};
+document.getElementById("starterBtn").onclick=function(){starter();save();draw();msg("Starter course loaded.");};
+document.getElementById("clearBtn").onclick=function(){grid=[];for(var y=0;y<H;y++){var r="";for(var x=0;x<W;x++)r+=".";grid.push(r);}for(var x=0;x<W;x++)grid[15]=grid[15].substring(0,x)+"#"+grid[15].substring(x+1);grid[14]="P"+grid[14].substring(1);save();draw();};
+document.getElementById("copyBtn").onclick=function(){var c=btoa(grid.join("/"));document.getElementById("code").value=c;try{navigator.clipboard.writeText(c);}catch(e){}msg("Code copied — send it to a friend!");};
+document.getElementById("loadBtn").onclick=function(){try{var g=atob(document.getElementById("code").value.trim()).split("/");if(g.length===H){grid=g;save();draw();msg("Course loaded — tap Play!");}else msg("That code doesn't look right.");}catch(e){msg("That code doesn't look right.");}};
+function hold(id,k){var el=document.getElementById(id);el.addEventListener("pointerdown",function(e){e.preventDefault();keys[k]=true;if(k==="j"&&ground)vy=-10.5;});el.addEventListener("pointerup",function(){keys[k]=false;});el.addEventListener("pointerleave",function(){keys[k]=false;});}
+hold("leftBtn","l");hold("rightBtn","r");hold("jumpBtn","j");
+window.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")keys.l=true;if(e.key==="ArrowRight")keys.r=true;if(e.key==="ArrowUp"&&ground)vy=-10.5;});
+window.addEventListener("keyup",function(e){if(e.key==="ArrowLeft")keys.l=false;if(e.key==="ArrowRight")keys.r=false;});
+load();draw();paintWins();
+</script></body></html>

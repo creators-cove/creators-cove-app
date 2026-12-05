@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cove Passport — Stamps, Quests &amp; Shelf</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eaf6fb;color:#173a4d}
+header{padding:10px 14px;display:flex;gap:10px;align-items:center}header a{color:#0b6e8c;font-weight:700;text-decoration:none}
+h1{font-size:1.15rem;margin:0}.wrap{max-width:460px;margin:0 auto;padding:0 12px 28px}
+.card{background:#fff;border:2px solid #cfe8f2;border-radius:16px;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stamp{border:2px dashed #9fc6d8;border-radius:12px;padding:10px 4px;text-align:center;opacity:.45}
+.stamp.done{opacity:1;border-style:solid;background:#fff7d6}
+.stamp .e{font-size:30px}.stamp .n{font-size:.72rem;font-weight:700}
+.quest{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3f0f6}
+button{border:2px solid #173a4d;background:#ffd98a;color:#173a4d;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+button:disabled{background:#e8eef2;color:#7a93a1;border-color:#c4d6df;cursor:default}
+.shelf{display:flex;flex-wrap:wrap;gap:8px}.shelf span{font-size:30px;background:#f4fbfd;border:2px solid #cfe8f2;border-radius:12px;padding:6px 8px}
+#msg{min-height:22px;font-weight:700;text-align:center}
+</style></head><body>
+<header><a href="../index.html">← Back to Cove</a><h1>🛂 Cove Passport</h1></header>
+<div class="wrap">
+<p>Your stamps fill up as you play around the Cove. Finish today's quests for bonus shells.</p>
+<div id="msg"></div>
+<div class="card"><h2>🎯 Today's Quests</h2><div id="quests"></div></div>
+<div class="card"><h2>📮 Passport Stamps</h2><div class="grid" id="stamps"></div></div>
+<div class="card"><h2>🧸 Collectible Shelf</h2><div class="shelf" id="shelf"></div><p id="shelfHint"></p></div>
+</div>
+<script>
+function J(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function crush(){var p=J("cove-crush-progress-v1");if(!p||!p.stars)return 0;var n=0;for(var k in p.stars)if(p.stars[k]>0)n++;return n;}
+function farm(){return J("cove-farm-village-v1");}
+function shells(){var f=farm();return f?(parseInt(f.shells,10)||0):0;}
+function town(){return J("cove-village2-v1")||{};}
+function placed(){var t=town(),n=0;if(t.free)[1,2,3].forEach(function(k){n+=(t.free[k]||[]).length;});return n;}
+function closetOwned(){var t=town();return t.closet&&t.closet.owned?Object.keys(t.closet.owned).length:0;}
+function obbyWins(){var o=J("cove-obby-v1");return o?(o.wins||0):0;}
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+var KEY="cove-passport-v1";
+function state(){var s=J(KEY);var t=today();
+ if(!s||s.date!==t){s={date:t,base:{crush:crush(),placed:placed(),closet:closetOwned(),obby:obbyWins()},claimed:{}};localStorage.setItem(KEY,JSON.stringify(s));}
+ return s;}
+function save(s){localStorage.setItem(KEY,JSON.stringify(s));}
+var QUESTS=[
+ {id:"crush",e:"🍬",n:"Clear a Cove Crush level",now:crush,key:"crush"},
+ {id:"placed",e:"🏡",n:"Place something on your lot",now:placed,key:"placed"},
+ {id:"closet",e:"👗",n:"Add something to your Avatar Closet",now:closetOwned,key:"closet"},
+ {id:"obby",e:"🏃",n:"Beat a Cove Obby course",now:obbyWins,key:"obby"}
+];
+function todaysQuests(){var d=new Date();var seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();var out=[];for(var i=0;i<3;i++)out.push(QUESTS[(seed+i)%QUESTS.length]);return out;}
+function claim(q){var s=state();if(s.claimed[q.id])return;
+ var f=farm();if(!f){document.getElementById("msg").textContent="Start your Farm & Village first — quest shells go to your farm.";return;}
+ f.shells=(parseInt(f.shells,10)||0)+50;localStorage.setItem("cove-farm-village-v1",JSON.stringify(f));
+ s.claimed[q.id]=true;save(s);document.getElementById("msg").textContent="🎉 +🐚 50 quest shells!";render();}
+function render(){
+ var s=state();var qbox=document.getElementById("quests");qbox.innerHTML="";
+ todaysQuests().forEach(function(q){var done=q.now()>s.base[q.key];var row=document.createElement("div");row.className="quest";
+  row.innerHTML="<span>"+q.e+" "+q.n+"</span>";
+  var b=document.createElement("button");b.textContent=s.claimed[q.id]?"Claimed ✓":done?"Claim 🐚 50":"Not yet";b.disabled=!done||!!s.claimed[q.id];
+  b.onclick=function(){claim(q);};row.appendChild(b);qbox.appendChild(row);});
+ var t=town();var STAMPS=[
+  ["🍬","Crush 18",crush()>=18],["🍭","Crush 36",crush()>=36],["🌈","Crush 54",crush()>=54],
+  ["🌴","Crush 72",crush()>=72],["❄️","Crush 90",crush()>=90],["🐚","1,000 shells",shells()>=1000],
+  ["🏡","Lot builder",placed()>=8],["🔓","Back Acre",!!t.expanded],["👗","Closet x5",closetOwned()>=5],
+  ["🏃","Obby win",obbyWins()>=1],["🏆","Obby x5",obbyWins()>=5],["🏘️","3 lots",(t.lots||1)>=3]
+ ];
+ var sb=document.getElementById("stamps");sb.innerHTML="";
+ STAMPS.forEach(function(st){var d=document.createElement("div");d.className="stamp"+(st[2]?" done":"");d.innerHTML='<div class="e">'+st[0]+'</div><div class="n">'+st[1]+"</div>";sb.appendChild(d);});
+ var shelf=document.getElementById("shelf");shelf.innerHTML="";
+ var CLOSET_E={flower:"🌸",cap:"🧢",strawhat:"👒",santahat:"🎅",crown:"👑",shades:"🕶️",goggles:"🥽",lei:"🌺",scarf:"🧣",rainbow:"🌈",crab:"🦀",sprocket:"🤖",unicorn:"🦄"};
+ var owned=t.closet&&t.closet.owned?Object.keys(t.closet.owned):[];
+ owned.forEach(function(id){if(CLOSET_E[id]){var sp=document.createElement("span");sp.textContent=CLOSET_E[id];shelf.appendChild(sp);}});
+ if(obbyWins()>=1){var sp2=document.createElement("span");sp2.textContent="🏁";shelf.appendChild(sp2);}
+ if(crush()>=90){var sp3=document.createElement("span");sp3.textContent="🏆";shelf.appendChild(sp3);}
+ document.getElementById("shelfHint").textContent=shelf.children.length?"Your collection so far — closet finds, Obby flags, and Crush trophies land here.":"Nothing here yet — your Avatar Closet finds will land on this shelf.";
+}
+render();
+</script></body></html>

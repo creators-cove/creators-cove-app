@@ -2150,6 +2150,15 @@ function renderVisit() {
     av.className = "lotfig";
     av.style.left = "43%"; av.style.bottom = "4%"; av.style.height = "29%";
     layer.appendChild(av);
+    var vpos = { hat: "left:43%;bottom:17%", face: "left:43%;bottom:14%", neck: "left:43%;bottom:10%", pet: "left:51%;bottom:5%" };
+    ["hat", "face", "neck", "pet"].forEach(function (slot) {
+      var cit = snap.closet && closetItem(snap.closet.wear && snap.closet.wear[slot]);
+      if (!cit) return;
+      var ov = document.createElement("span");
+      ov.textContent = cit.emoji;
+      ov.style.cssText = "position:absolute;transform:translate(-50%,-50%);font-size:3.4vh;pointer-events:none;z-index:7;" + vpos[slot];
+      layer.appendChild(ov);
+    });
   }
   var lotRow = document.getElementById("lotRow");
   lotRow.innerHTML = "";
