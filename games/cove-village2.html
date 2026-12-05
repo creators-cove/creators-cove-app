@@ -1438,6 +1438,10 @@ document.getElementById("musBtn").addEventListener("click", musOpen);
   <h2>🎭 Pick Your Avatar</h2>
   <p>Tap the one that's you — they'll stand on your lot, and wave at your visitors when visiting opens up.</p>
   <div id="pickerGrid" class="grid"></div>
+  <div id="closetPreview" style="position:relative;height:190px;margin:10px auto 2px;max-width:280px"></div>
+  <h3 style="margin:8px 0 2px">👗 Avatar Closet</h3>
+  <p id="closetHint" style="margin:2px 0 8px"></p>
+  <div id="closetGrid" class="grid"></div>
   <button class="closebtn" id="pickerClose">Done</button>
 </div></div>
 
@@ -1594,6 +1598,75 @@ var AVATARS = [
   ["av5", "Sunny"], ["av6", "Walter"], ["av7", "Nana"], ["av8", "Marina"]
 ];
 
+var CLOSET = [
+  { id: "flower", slot: "hat", emoji: "\uD83C\uDF38", name: "Beach Flower", price: 0 },
+  { id: "cap", slot: "hat", emoji: "\uD83E\uDDE2", name: "Cove Cap", price: 200 },
+  { id: "strawhat", slot: "hat", emoji: "\uD83D\uDC52", name: "Straw Hat", price: 300 },
+  { id: "santahat", slot: "hat", emoji: "\uD83C\uDF85", name: "Santa Hat", price: 500 },
+  { id: "crown", slot: "hat", emoji: "\uD83D\uDC51", name: "Rainbow Crown", crush: 54 },
+  { id: "shades", slot: "face", emoji: "\uD83D\uDD76\uFE0F", name: "Beach Shades", price: 250 },
+  { id: "goggles", slot: "face", emoji: "\uD83E\uDD7D", name: "Swim Goggles", price: 350 },
+  { id: "lei", slot: "neck", emoji: "\uD83C\uDF3A", name: "Flower Lei", price: 400 },
+  { id: "scarf", slot: "neck", emoji: "\uD83E\uDDE3", name: "Cozy Scarf", price: 300 },
+  { id: "rainbow", slot: "neck", emoji: "\uD83C\uDF08", name: "Rainbow Scarf", crush: 18 },
+  { id: "crab", slot: "pet", emoji: "\uD83E\uDD80", name: "Pet Crab", price: 600 },
+  { id: "sprocket", slot: "pet", emoji: "\uD83E\uDD16", name: "Mini Sprocket", crush: 36 },
+  { id: "unicorn", slot: "pet", emoji: "\uD83E\uDD84", name: "Pet Unicorn", crush: 72 }
+];
+function normCloset() {
+  if (!town.closet || typeof town.closet !== "object") town.closet = { owned: {}, wear: {} };
+  if (!town.closet.owned) town.closet.owned = {};
+  if (!town.closet.wear) town.closet.wear = {};
+  town.closet.owned.flower = true;
+}
+function closetItem(id) { for (var i = 0; i < CLOSET.length; i++) if (CLOSET[i].id === id) return CLOSET[i]; return null; }
+function closetOverlays(wear, scale) {
+  var out = "";
+  var pos = { hat: "left:50%;top:2%", face: "left:50%;top:22%", neck: "left:50%;top:44%", pet: "left:82%;top:72%" };
+  ["hat", "face", "neck", "pet"].forEach(function (slot) {
+    var it = wear && closetItem(wear[slot]);
+    if (it) out += '<span style="position:absolute;transform:translate(-50%,-50%);font-size:' + scale + 'px;pointer-events:none;' + pos[slot] + '">' + it.emoji + "</span>";
+  });
+  return out;
+}
+function renderCloset() {
+  normCloset();
+  var prev = document.getElementById("closetPreview");
+  if (prev) {
+    prev.innerHTML = town.avatar
+      ? '<img src="village2/' + town.avatar + '.png" alt="" style="height:180px;display:block;margin:0 auto">' + closetOverlays(town.closet.wear, 44)
+      : '<p style="text-align:center;padding-top:70px">Pick your avatar above first.</p>';
+  }
+  var hint = document.getElementById("closetHint");
+  if (hint) hint.innerHTML = "Your farm shells: <b>\uD83D\uDC1A " + shells().toLocaleString() + "</b> \u00B7 Crush levels cleared: <b>" + crushCleared() + "</b><br>Tap to wear it. Tap again to take it off.";
+  var grid = document.getElementById("closetGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  CLOSET.forEach(function (it) {
+    var owned = !!town.closet.owned[it.id];
+    var wearing = town.closet.wear[it.slot] === it.id;
+    var locked = it.crush && crushCleared() < it.crush;
+    var card = document.createElement("div");
+    card.className = "shopcard" + (wearing ? " picked" : "");
+    var line = wearing ? "Wearing it" : owned ? "In your closet" : locked ? "\uD83D\uDD12 Clear Crush Level " + it.crush : it.crush ? "Earned \u2014 tap to wear" : "\uD83D\uDC1A " + it.price.toLocaleString();
+    card.innerHTML = '<div style="font-size:44px;line-height:1.2">' + it.emoji + '</div><div class="nm">' + it.name + '</div><div class="pr">' + line + "</div>";
+    card.addEventListener("click", function () {
+      normCloset();
+      if (!town.avatar) { toast("Pick your avatar first, then dress them up."); return; }
+      if (locked) { toast("\uD83D\uDD12 Clear Cove Crush Level " + it.crush + " to earn the " + it.name + "!"); return; }
+      if (!owned) {
+        if (it.crush) { town.closet.owned[it.id] = true; }
+        else if (it.price > 0 && !spendShells(it.price)) { toast("Not enough shells \u2014 your farm has \uD83D\uDC1A " + shells().toLocaleString()); return; }
+        else town.closet.owned[it.id] = true;
+      }
+      town.closet.wear[it.slot] = wearing ? null : it.id;
+      saveTown(); renderLot(); renderCloset();
+      toast(wearing ? it.name + " off." : it.emoji + " " + it.name + " on!");
+    });
+    grid.appendChild(card);
+  });
+}
+
 var TOWN_KEY = "cove-village2-v1";
 var town = { avatar: null, inv: {}, placed: {}, placedB: {}, placedAll: {}, expanded: false, fun: null, lots: 1, curLot: 1, placed2: {}, placed3: {} };
 try {
@@ -1603,6 +1676,7 @@ try {
 migrateTown();
 normLots();
 normFree();
+normCloset();
 try { localStorage.setItem(TOWN_KEY, JSON.stringify(town)); } catch (e) {}
 paintLaneTab();
 fetchTownGifts();
@@ -1913,7 +1987,8 @@ function publishTown() {
   if (!code || !apiReady()) return;
   if (townPristine(town)) return;
   normFree();
-  var snap = { name: myName(), code: code, avatar: town.avatar, lots: town.lots || 1, expanded: !!town.expanded, free: town.free, ts: Date.now() };
+  normCloset();
+  var snap = { name: myName(), code: code, avatar: town.avatar, closet: town.closet, lots: town.lots || 1, expanded: !!town.expanded, free: town.free, ts: Date.now() };
   api(["SET", "townpub:" + code, JSON.stringify(snap)]).catch(function () {});
 }
 function addNeighborFromInput(input) {
@@ -2260,6 +2335,16 @@ function renderLot() {
     av.style.left = "43%"; av.style.bottom = "4%"; av.style.height = "29%";
     av.addEventListener("click", function () { startMusic(); openPicker(); });
     layer.appendChild(av);
+    normCloset();
+    var slotPos = { hat: "left:43%;bottom:17%", face: "left:43%;bottom:14%", neck: "left:43%;bottom:10%", pet: "left:51%;bottom:5%" };
+    ["hat", "face", "neck", "pet"].forEach(function (slot) {
+      var cit = closetItem(town.closet.wear[slot]);
+      if (!cit) return;
+      var ov = document.createElement("span");
+      ov.textContent = cit.emoji;
+      ov.style.cssText = "position:absolute;transform:translate(-50%,-50%);font-size:3.4vh;pointer-events:none;z-index:7;" + slotPos[slot];
+      layer.appendChild(ov);
+    });
   } else {
     var pick = document.createElement("button");
     pick.className = "avatarpick"; pick.textContent = "🎭 Pick your avatar";
@@ -2409,11 +2494,12 @@ function openPicker() {
     card.innerHTML = '<img src="village2/' + pair[0] + '.png" alt="" style="height:104px"><div class="nm">' + pair[1] + "</div>";
     card.addEventListener("click", function () {
       town.avatar = pair[0];
-      saveTown(); renderLot(); closePanels();
-      toast("That's you, " + pair[1] + ". Welcome to the neighborhood.");
+      saveTown(); renderLot(); openPicker();
+      toast("That's you, " + pair[1] + ". Now dress them up below.");
     });
     grid.appendChild(card);
   });
+  renderCloset();
   openPanel("picker");
 }
 document.getElementById("pickAvatarBtn").addEventListener("click", function () { startMusic(); openPicker(); });
