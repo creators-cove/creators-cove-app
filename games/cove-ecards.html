@@ -16,7 +16,7 @@ label{font-weight:700;display:block;margin:4px 0 6px}
 input[type=text]{width:100%;font-size:1.15rem;padding:10px 12px;border:2px solid #9fc6d8;border-radius:12px;font-family:inherit}
 .hint{font-size:.85rem;color:#5b7a8a;margin-top:6px}
 #cardWrap{background:#fff;border:2px solid #cfe8f2;border-radius:16px;overflow:hidden}
-#cardArt{width:100%;aspect-ratio:1650/1980;object-fit:cover;object-position:center 18%;display:block}
+#cardArt{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;display:block}
 #cardText{padding:18px 10px 20px;text-align:center}
 #cardName{font-size:2.6rem;font-weight:400;color:#174e5e;line-height:1.25;font-family:'Great Vibes',cursive}
 .fonts{display:flex;gap:10px;flex-wrap:wrap}
@@ -151,23 +151,23 @@ document.getElementById('saveBtn').addEventListener('click',function(){
   msg.textContent='Making your card…';
   var im=new Image();
   im.onload=function(){
-    var W=1650,H=2550,tw=1650,th=1980;
+    var W=1700,H=2200;
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var c=cv.getContext('2d');
     c.fillStyle='#fff';c.fillRect(0,0,W,H);
-    var scale=tw/im.width;
-    var sh=im.height*scale;
-    c.drawImage(im,0,350,tw,th,0,0,tw,th);
+    var s=Math.min(W/im.width,1940/im.height);
+    var dw=im.width*s,dh=im.height*s;
+    c.drawImage(im,(W-dw)/2,0,dw,dh);
     c.fillStyle='#174e5e';c.textAlign='center';
     var fs=110,txt='Merry Christmas, '+cleanName()+'!';
     c.font=fs+'px "'+fontName+'", cursive';
     while(c.measureText(txt).width>1500&&fs>48){fs-=6;c.font=fs+'px "'+fontName+'", cursive';}
-    c.fillText(txt,W/2,2140);
-    c.fillStyle='#5b7a8a';c.font='48px system-ui,sans-serif';
+    c.fillText(txt,W/2,2055);
+    c.fillStyle='#5b7a8a';c.font='46px system-ui,sans-serif';
     var fromLine=fromMode==='cove'?'From your friends at Creator’s Cove':(fromInput.value.trim()?('From '+fromInput.value.trim()):'');
-    if(fromLine)c.fillText(fromLine,W/2,2255);
-    c.fillStyle='#8aa5b2';c.font='34px system-ui,sans-serif';
-    c.fillText('Print at home  •  Creator’s Cove',W/2,2350);
+    if(fromLine)c.fillText(fromLine,W/2,2130);
+    c.fillStyle='#8aa5b2';c.font='30px system-ui,sans-serif';
+    c.fillText('Print at home  •  Creator’s Cove',W/2,2185);
     var a=document.createElement('a');
     a.download='cove-christmas-card-'+cleanName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';
     a.href=cv.toDataURL('image/png');a.click();
