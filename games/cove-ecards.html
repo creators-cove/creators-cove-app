@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Cards — Creator's Cove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Lobster&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eaf6fb;color:#173a4d}
 header{padding:10px 14px;display:flex;gap:10px;align-items:center}header a{color:#0b6e8c;font-weight:700;text-decoration:none}
@@ -17,7 +18,12 @@ input[type=text]{width:100%;font-size:1.15rem;padding:10px 12px;border:2px solid
 #cardWrap{background:#fff;border:2px solid #cfe8f2;border-radius:16px;overflow:hidden}
 #cardArt{width:100%;aspect-ratio:1650/1980;object-fit:cover;object-position:center 18%;display:block}
 #cardText{padding:18px 10px 20px;text-align:center}
-#cardName{font-size:1.7rem;font-weight:900;color:#174e5e;line-height:1.2}
+#cardName{font-size:2.6rem;font-weight:400;color:#174e5e;line-height:1.25;font-family:'Great Vibes',cursive}
+.fonts{display:flex;gap:10px;flex-wrap:wrap}
+.fontbtn{border:2px solid #cfe8f2;background:#fff;border-radius:12px;padding:10px 14px;font-size:1.3rem;cursor:pointer;color:#173a4d;font-family:inherit}
+.fontbtn.on{border-color:#0b6e8c;background:#eaf6fb}
+.fontbtn small{display:block;font-size:.75rem;color:#5b7a8a}
+.fe{font-family:'Great Vibes',cursive}.fc{font-family:'Pinyon Script',cursive}.fr{font-family:'Lobster',cursive}
 #cardFrom{font-size:1.05rem;color:#5b7a8a;margin-top:8px}
 #cardFine{font-size:.8rem;color:#8aa5b2;margin-top:10px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -50,6 +56,14 @@ button.ghost{background:#fff}
 <input type="text" id="nameInput" maxlength="20" placeholder="Type a first name…" autocomplete="off">
 <p class="hint">One first name works best. Leave it blank for “Friend”.</p>
 </div>
+<div class="card">
+<label>3 &nbsp;Pick the writing style</label>
+<div class="fonts">
+<button class="fontbtn on fe" type="button" data-font="elegant">Merry Christmas<small>Elegant</small></button>
+<button class="fontbtn fc" type="button" data-font="classic">Merry Christmas<small>Classic</small></button>
+<button class="fontbtn fr" type="button" data-font="retro">Merry Christmas<small>Retro</small></button>
+</div>
+</div>
 <div id="cardWrap">
 <img id="cardArt" src="ecard-crew.webp" alt="Christmas card design">
 <div id="cardText">
@@ -67,6 +81,8 @@ button.ghost{background:#fff}
 </div>
 <script>
 var design='crew';
+var fontName='Great Vibes';
+var fonts={elegant:'Great Vibes',classic:'Pinyon Script',retro:'Lobster'};
 var imgs={crew:'ecard-crew.webp',henry:'ecard-henry.webp',sprocket:'ecard-sprocket.webp',beach:'ecard-beach.webp',fireplace:'ecard-fireplace.webp'};
 var pickIds={crew:'pickCrew',henry:'pickHenry',sprocket:'pickSprocket',beach:'pickBeach',fireplace:'pickFireplace'};
 var art=document.getElementById('cardArt');
@@ -79,7 +95,16 @@ function cleanName(){
 }
 function render(){
   cardName.textContent='Merry Christmas, '+cleanName()+'!';
+  cardName.style.fontFamily="'"+fontName+"', cursive";
 }
+document.querySelectorAll('.fontbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    fontName=fonts[b.dataset.font]||'Great Vibes';
+    document.querySelectorAll('.fontbtn').forEach(function(x){x.classList.toggle('on',x===b);});
+    render();
+  });
+});
+if(document.fonts){['Great Vibes','Pinyon Script','Lobster'].forEach(function(f){document.fonts.load('96px "'+f+'"');});}
 function pick(d){
   design=d;
   art.src=imgs[d];
@@ -99,8 +124,11 @@ document.getElementById('saveBtn').addEventListener('click',function(){
     var scale=tw/im.width;
     var sh=im.height*scale;
     c.drawImage(im,0,350,tw,th,0,0,tw,th);
-    c.fillStyle='#174e5e';c.font='900 96px system-ui,sans-serif';c.textAlign='center';
-    c.fillText('Merry Christmas, '+cleanName()+'!',W/2,2130);
+    c.fillStyle='#174e5e';c.textAlign='center';
+    var fs=110,txt='Merry Christmas, '+cleanName()+'!';
+    c.font=fs+'px "'+fontName+'", cursive';
+    while(c.measureText(txt).width>1500&&fs>48){fs-=6;c.font=fs+'px "'+fontName+'", cursive';}
+    c.fillText(txt,W/2,2140);
     c.fillStyle='#5b7a8a';c.font='48px system-ui,sans-serif';
     c.fillText('From your friends at Creator’s Cove',W/2,2255);
     c.fillStyle='#8aa5b2';c.font='34px system-ui,sans-serif';
