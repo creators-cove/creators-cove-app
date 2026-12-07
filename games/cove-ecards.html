@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Cards — Creator's Cove</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eaf6fb;color:#173a4d}
+header{padding:10px 14px;display:flex;gap:10px;align-items:center}header a{color:#0b6e8c;font-weight:700;text-decoration:none}
+h1{font-size:1.15rem;margin:0}.wrap{max-width:520px;margin:0 auto;padding:0 12px 28px}
+.card{background:#fff;border:2px solid #cfe8f2;border-radius:16px;padding:14px;margin:12px 0}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{border:3px solid #cfe8f2;border-radius:14px;overflow:hidden;background:#fff;padding:0;cursor:pointer;font:inherit}
+.pick img{width:100%;height:150px;object-fit:cover;object-position:center 35%;display:block}
+.pick span{display:block;padding:8px;font-weight:700;text-align:center}
+.pick.on{border-color:#0b6e8c;background:#eaf6fb}
+label{font-weight:700;display:block;margin:4px 0 6px}
+input[type=text]{width:100%;font-size:1.15rem;padding:10px 12px;border:2px solid #9fc6d8;border-radius:12px;font-family:inherit}
+.hint{font-size:.85rem;color:#5b7a8a;margin-top:6px}
+#cardWrap{background:#fff;border:2px solid #cfe8f2;border-radius:16px;overflow:hidden}
+#cardArt{width:100%;aspect-ratio:1650/1980;object-fit:cover;object-position:center 18%;display:block}
+#cardText{padding:18px 10px 20px;text-align:center}
+#cardName{font-size:1.7rem;font-weight:900;color:#174e5e;line-height:1.2}
+#cardFrom{font-size:1.05rem;color:#5b7a8a;margin-top:8px}
+#cardFine{font-size:.8rem;color:#8aa5b2;margin-top:10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:2px solid #173a4d;background:#ffd98a;color:#173a4d;border-radius:999px;padding:10px 16px;font-weight:700;font-size:1rem;cursor:pointer}
+button.ghost{background:#fff}
+#msg{min-height:22px;font-weight:700;text-align:center}
+@media print{
+  body{background:#fff}
+  header,.wrap>.card,.btns,#msg,.noPrint{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  #cardWrap{border:none;border-radius:0}
+  #cardText{padding:24px 10px}
+}
+</style></head><body>
+<header><a href="../index.html">← Back to Cove</a><h1>🎄 Christmas Cards</h1></header>
+<div class="wrap">
+<p>Pick a design, type a name, then print it or save it. It’s a file on your phone or computer — nothing is mailed. Print at home or the library.</p>
+<div class="card">
+<label>1 &nbsp;Pick a design</label>
+<div class="picks">
+<button class="pick on" id="pickCrew" type="button"><img src="ecard-crew.webp" alt="The crew by the Christmas tree"><span>The Crew</span></button>
+<button class="pick" id="pickHenry" type="button"><img src="ecard-henry.webp" alt="Henry the Moose by the Christmas tree"><span>Henry &amp; Shadow</span></button>
+</div>
+</div>
+<div class="card">
+<label for="nameInput">2 &nbsp;Whose name goes on it?</label>
+<input type="text" id="nameInput" maxlength="20" placeholder="Type a first name…" autocomplete="off">
+<p class="hint">One first name works best. Leave it blank for “Friend”.</p>
+</div>
+<div id="cardWrap">
+<img id="cardArt" src="ecard-crew.webp" alt="Christmas card design">
+<div id="cardText">
+<div id="cardName">Merry Christmas, Friend!</div>
+<div id="cardFrom">From your friends at Creator’s Cove</div>
+<div id="cardFine">Print at home &nbsp;•&nbsp; Creator’s Cove</div>
+</div>
+</div>
+<div class="btns">
+<button id="printBtn" type="button">🖨️ Print it</button>
+<button id="saveBtn" type="button" class="ghost">⬇️ Save it</button>
+</div>
+<div id="msg"></div>
+<p class="noPrint" style="text-align:center;font-size:.85rem;color:#5b7a8a">Free for Cove members.</p>
+</div>
+<script>
+var design='crew';
+var imgs={crew:'ecard-crew.webp',henry:'ecard-henry.webp'};
+var art=document.getElementById('cardArt');
+var nameInput=document.getElementById('nameInput');
+var cardName=document.getElementById('cardName');
+var msg=document.getElementById('msg');
+function cleanName(){
+  var n=nameInput.value.trim().replace(/\s+/g,' ');
+  return n||'Friend';
+}
+function render(){
+  cardName.textContent='Merry Christmas, '+cleanName()+'!';
+}
+function pick(d){
+  design=d;
+  art.src=imgs[d];
+  document.getElementById('pickCrew').classList.toggle('on',d==='crew');
+  document.getElementById('pickHenry').classList.toggle('on',d==='henry');
+}
+document.getElementById('pickCrew').addEventListener('click',function(){pick('crew');});
+document.getElementById('pickHenry').addEventListener('click',function(){pick('henry');});
+nameInput.addEventListener('input',render);
+document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+document.getElementById('saveBtn').addEventListener('click',function(){
+  msg.textContent='Making your card…';
+  var im=new Image();
+  im.onload=function(){
+    var W=1650,H=2550,tw=1650,th=1980;
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var c=cv.getContext('2d');
+    c.fillStyle='#fff';c.fillRect(0,0,W,H);
+    var scale=tw/im.width;
+    var sh=im.height*scale;
+    c.drawImage(im,0,350,tw,th,0,0,tw,th);
+    c.fillStyle='#174e5e';c.font='900 96px system-ui,sans-serif';c.textAlign='center';
+    c.fillText('Merry Christmas, '+cleanName()+'!',W/2,2130);
+    c.fillStyle='#5b7a8a';c.font='48px system-ui,sans-serif';
+    c.fillText('From your friends at Creator’s Cove',W/2,2255);
+    c.fillStyle='#8aa5b2';c.font='34px system-ui,sans-serif';
+    c.fillText('Print at home  •  Creator’s Cove',W/2,2350);
+    var a=document.createElement('a');
+    a.download='cove-christmas-card-'+cleanName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';
+    a.href=cv.toDataURL('image/png');a.click();
+    msg.textContent='Saved! Check your downloads.';
+  };
+  im.onerror=function(){msg.textContent='Hmm, the picture didn’t load — try again.';};
+  im.src=imgs[design];
+});
+render();
+</script>
+</body></html>
