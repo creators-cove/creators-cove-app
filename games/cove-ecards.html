@@ -40,6 +40,9 @@ button.ghost{background:#fff}
 <div class="picks">
 <button class="pick on" id="pickCrew" type="button"><img src="ecard-crew.webp" alt="The crew by the Christmas tree"><span>The Crew</span></button>
 <button class="pick" id="pickHenry" type="button"><img src="ecard-henry.webp" alt="Henry the Moose by the Christmas tree"><span>Henry &amp; Shadow</span></button>
+<button class="pick" id="pickSprocket" type="button"><img src="ecard-sprocket.webp" alt="Sprocket and his snow robot friend"><span>Sprocket's First Snow</span></button>
+<button class="pick" id="pickBeach" type="button"><img src="ecard-beach.webp" alt="Beach Christmas with a palm tree and shells"><span>Beach Christmas</span></button>
+<button class="pick" id="pickFireplace" type="button"><img src="ecard-fireplace.webp" alt="Fireplace with cocoa and stockings"><span>Fireplace Cocoa</span></button>
 </div>
 </div>
 <div class="card">
@@ -64,7 +67,8 @@ button.ghost{background:#fff}
 </div>
 <script>
 var design='crew';
-var imgs={crew:'ecard-crew.webp',henry:'ecard-henry.webp'};
+var imgs={crew:'ecard-crew.webp',henry:'ecard-henry.webp',sprocket:'ecard-sprocket.webp',beach:'ecard-beach.webp',fireplace:'ecard-fireplace.webp'};
+var pickIds={crew:'pickCrew',henry:'pickHenry',sprocket:'pickSprocket',beach:'pickBeach',fireplace:'pickFireplace'};
 var art=document.getElementById('cardArt');
 var nameInput=document.getElementById('nameInput');
 var cardName=document.getElementById('cardName');
@@ -79,11 +83,9 @@ function render(){
 function pick(d){
   design=d;
   art.src=imgs[d];
-  document.getElementById('pickCrew').classList.toggle('on',d==='crew');
-  document.getElementById('pickHenry').classList.toggle('on',d==='henry');
+  Object.keys(pickIds).forEach(function(k){document.getElementById(pickIds[k]).classList.toggle('on',k===d);});
 }
-document.getElementById('pickCrew').addEventListener('click',function(){pick('crew');});
-document.getElementById('pickHenry').addEventListener('click',function(){pick('henry');});
+Object.keys(pickIds).forEach(function(k){document.getElementById(pickIds[k]).addEventListener('click',function(){pick(k);});});
 nameInput.addEventListener('input',render);
 document.getElementById('printBtn').addEventListener('click',function(){window.print();});
 document.getElementById('saveBtn').addEventListener('click',function(){
