@@ -66,6 +66,15 @@ button.ghost{background:#fff}
 <button class="fontbtn fr" type="button" data-font="retro">Merry Christmas<small>Retro</small></button>
 </div>
 </div>
+<div class="card">
+<label>4 &nbsp;Who’s it from?</label>
+<div class="fonts">
+<button class="fontbtn on" type="button" data-from="cove">Creator’s Cove</button>
+<button class="fontbtn" type="button" data-from="me">From me</button>
+</div>
+<input type="text" id="fromInput" maxlength="20" placeholder="Your name…" autocomplete="off" style="margin-top:10px;display:none">
+<p class="hint">Pick “From me” and type your name if you’re printing cards to give out yourself.</p>
+</div>
 <div id="cardWrap">
 <img id="cardArt" src="ecard-crew.webp" alt="Christmas card design">
 <div id="cardText">
@@ -83,6 +92,7 @@ button.ghost{background:#fff}
 </div>
 <script>
 var design='crew';
+var fromMode='cove';
 var fontName='Great Vibes';
 var fonts={elegant:'Great Vibes',classic:'Pinyon Script',retro:'Lobster'};
 var imgs={crew:'ecard-crew.webp',henry:'ecard-henry.webp',sprocket:'ecard-sprocket.webp',beach:'ecard-beach.webp',fireplace:'ecard-fireplace.webp',gingerbread:'ecard-gingerbread.webp',giraffe:'ecard-giraffe.webp'};
@@ -95,10 +105,30 @@ function cleanName(){
   var n=nameInput.value.trim().replace(/\s+/g,' ');
   return n||'Friend';
 }
+var cardFrom=document.getElementById('cardFrom');
+var fromInput=document.getElementById('fromInput');
 function render(){
   cardName.textContent='Merry Christmas, '+cleanName()+'!';
   cardName.style.fontFamily="'"+fontName+"', cursive";
+  if(fromMode==='cove'){
+    cardFrom.textContent='From your friends at Creator’s Cove';
+    cardFrom.style.display='';
+  }else{
+    var f=fromInput.value.trim();
+    cardFrom.textContent=f?('From '+f):'';
+    cardFrom.style.display=f?'':'none';
+  }
 }
+document.querySelectorAll('[data-from]').forEach(function(b){
+  b.addEventListener('click',function(){
+    fromMode=b.dataset.from;
+    document.querySelectorAll('[data-from]').forEach(function(x){x.classList.toggle('on',x===b);});
+    fromInput.style.display=fromMode==='me'?'':'none';
+    if(fromMode==='me')fromInput.focus();
+    render();
+  });
+});
+fromInput.addEventListener('input',render);
 document.querySelectorAll('.fontbtn').forEach(function(b){
   b.addEventListener('click',function(){
     fontName=fonts[b.dataset.font]||'Great Vibes';
@@ -132,7 +162,8 @@ document.getElementById('saveBtn').addEventListener('click',function(){
     while(c.measureText(txt).width>1500&&fs>48){fs-=6;c.font=fs+'px "'+fontName+'", cursive';}
     c.fillText(txt,W/2,2140);
     c.fillStyle='#5b7a8a';c.font='48px system-ui,sans-serif';
-    c.fillText('From your friends at Creator’s Cove',W/2,2255);
+    var fromLine=fromMode==='cove'?'From your friends at Creator’s Cove':(fromInput.value.trim()?('From '+fromInput.value.trim()):'');
+    if(fromLine)c.fillText(fromLine,W/2,2255);
     c.fillStyle='#8aa5b2';c.font='34px system-ui,sans-serif';
     c.fillText('Print at home  •  Creator’s Cove',W/2,2350);
     var a=document.createElement('a');
