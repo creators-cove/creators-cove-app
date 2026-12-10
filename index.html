@@ -543,6 +543,22 @@
             <div class="cartoon-guide" id="snoopyGuide" aria-label="Snoopy holiday channel guide"></div>
             <p class="video-caption">🐾 Clips play through YouTube's own player from the official Snoopy and Apple TV channels.</p>
           </div>
+
+          <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">🐰 PETER RABBIT — <span style="color:#eaf7fb; font-weight:600;">official episodes</span></div>
+          <div class="card">
+            <h3>🐰 Peter Rabbit Channel</h3>
+            <p>Beatrix Potter's Peter Rabbit, full episodes and compilations from the official Peter Rabbit channel on YouTube, playing right here in Cove TV. Tap the picture to start, flip with CH − / CH +, or open the Guide and pick one.</p>
+            <div class="video-container" id="peterScreen"></div>
+            <div class="cartoon-now" id="peterNow" aria-live="polite">Tuning in…</div>
+            <div class="cartoon-remote">
+              <button type="button" id="peterPrev">CH −</button>
+              <button type="button" id="peterNext">CH +</button>
+              <button type="button" id="peterGuideBtn" aria-expanded="false">Guide</button>
+              <button type="button" id="peterFull">Fullscreen</button>
+            </div>
+            <div class="cartoon-guide" id="peterGuide" aria-label="Peter Rabbit channel guide"></div>
+            <p class="video-caption">🐰 Episodes play through YouTube's own player from the official Peter Rabbit channel.</p>
+          </div>
           <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">🎨 PAINT ALONG — <span style="color:#eaf7fb; font-weight:600;">tutorials to paint with</span></div>
           <div class="card">
             <h3>🎨 The Paint Along Channel</h3>
@@ -1243,6 +1259,68 @@
           guideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
         document.getElementById('snoopyFull').addEventListener('click', function () {
+          if (screen.requestFullscreen) screen.requestFullscreen();
+        });
+      })();
+
+
+      // Peter Rabbit channel: official YouTube episodes, click-to-load embeds
+      (function () {
+        var lineup = [
+          { id: "pndEfvYFvio", title: "Peter Rabbit's Cozy Winter Adventures", dur: "33 min" },
+          { id: "deEY3tWCJN0", title: "Peter's Cosy Christmas Special", dur: "25 min" },
+          { id: "wzpZ3LJtQuo", title: "We're Waiting For Santa!", dur: "20 min" },
+          { id: "l9lTkchw4rk", title: "Snow Rabbits", dur: "11 min" },
+          { id: "Kp0tk-CcBs0", title: "Under the Ice", dur: "11 min" },
+          { id: "IlNGeVZTRbA", title: "Outsmarting the Cat", dur: "11 min" },
+          { id: "OrSvFhdQQe0", title: "Lonely Cottontail", dur: "41 min" },
+          { id: "ZW7y9fGGB_Y", title: "Peter's Countdown To Christmas", dur: "1 hr" }
+        ];
+        var screen = document.getElementById('peterScreen');
+        var nowEl = document.getElementById('peterNow');
+        var guideEl = document.getElementById('peterGuide');
+        if (!screen || !nowEl || !guideEl) return;
+        var current = 0, playing = false;
+        function renderGuide() {
+          guideEl.innerHTML = lineup.map(function (c, i) {
+            return '<button type="button" data-i="' + i + '"' + (i === current ? ' class="on"' : '') + '><span class="ch">' + (70 + i) + '</span><span>' + c.title + (i === current ? ' · ON NOW' : '') + '</span><span class="yr">' + c.dur + '</span></button>';
+          }).join('');
+          guideEl.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () { tune(parseInt(b.getAttribute('data-i'), 10), true); });
+          });
+        }
+        function tune(index, autoplay) {
+          current = (index + lineup.length) % lineup.length;
+          var c = lineup[current];
+          var next = lineup[(current + 1) % lineup.length];
+          nowEl.innerHTML = '🐰 <strong>CH ' + (70 + current) + ' · Now on:</strong> ' + c.title + ' (' + c.dur + ')<br>Up next: ' + next.title;
+          renderGuide();
+          if (autoplay || playing) {
+            playing = true;
+            screen.innerHTML = '';
+            var frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + c.id + '?autoplay=1&rel=0';
+            frame.title = c.title + ' - Peter Rabbit official episode';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.allowFullscreen = true;
+            frame.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0;';
+            screen.appendChild(frame);
+          } else {
+            screen.innerHTML = '<button type="button" id="peterPlay" aria-label="Play ' + c.title + '" style="position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; cursor:pointer; background:#000;">' +
+              '<img src="https://i.ytimg.com/vi/' + c.id + '/hqdefault.jpg" alt="" style="width:100%; height:100%; object-fit:cover; display:block; opacity:.92;">' +
+              '<span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:50%; background:rgba(194,47,47,.94); color:#fff; font-size:30px; line-height:72px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.4);">▶</span></button>';
+            document.getElementById('peterPlay').addEventListener('click', function () { tune(current, true); });
+          }
+        }
+        tune(0, false);
+        document.getElementById('peterNext').addEventListener('click', function () { tune(current + 1, false); });
+        document.getElementById('peterPrev').addEventListener('click', function () { tune(current - 1, false); });
+        var guideBtn = document.getElementById('peterGuideBtn');
+        guideBtn.addEventListener('click', function () {
+          var open = guideEl.classList.toggle('open');
+          guideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.getElementById('peterFull').addEventListener('click', function () {
           if (screen.requestFullscreen) screen.requestFullscreen();
         });
       })();
