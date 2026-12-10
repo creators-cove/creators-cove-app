@@ -527,6 +527,22 @@
             <div class="cartoon-guide" id="disneyGuide" aria-label="Disney channel guide"></div>
             <p class="video-caption">🏰 Shows play through YouTube's own player from Disney's official channels.</p>
           </div>
+
+          <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">🐾 SNOOPY HOLIDAYS — <span style="color:#eaf7fb; font-weight:600;">official clips &amp; compilations</span></div>
+          <div class="card">
+            <h3>🐾 Snoopy Holiday Channel</h3>
+            <p>Official Snoopy holiday clips and compilations from the Snoopy and Apple TV channels on YouTube, playing right here in Cove TV. Tap the picture to start, flip with CH − / CH +, or open the Guide and pick one.</p>
+            <div class="video-container" id="snoopyScreen"></div>
+            <div class="cartoon-now" id="snoopyNow" aria-live="polite">Tuning in…</div>
+            <div class="cartoon-remote">
+              <button type="button" id="snoopyPrev">CH −</button>
+              <button type="button" id="snoopyNext">CH +</button>
+              <button type="button" id="snoopyGuideBtn" aria-expanded="false">Guide</button>
+              <button type="button" id="snoopyFull">Fullscreen</button>
+            </div>
+            <div class="cartoon-guide" id="snoopyGuide" aria-label="Snoopy holiday channel guide"></div>
+            <p class="video-caption">🐾 Clips play through YouTube's own player from the official Snoopy and Apple TV channels.</p>
+          </div>
           <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">🎨 PAINT ALONG — <span style="color:#eaf7fb; font-weight:600;">tutorials to paint with</span></div>
           <div class="card">
             <h3>🎨 The Paint Along Channel</h3>
@@ -1165,6 +1181,68 @@
           guideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
         document.getElementById('disneyFull').addEventListener('click', function () {
+          if (screen.requestFullscreen) screen.requestFullscreen();
+        });
+      })();
+
+
+      // Snoopy holiday channel: official YouTube clips, click-to-load embeds
+      (function () {
+        var lineup = [
+          { id: "J2GAAN24TUc", title: "Winter Wonderland Adventure", dur: "10 min" },
+          { id: "iDeOuwtgL-U", title: "Holiday Cheer With Snoopy", dur: "6 min" },
+          { id: "3PrjXWON0sM", title: "12 Days of Snoopy — First Five Minutes", dur: "5 min" },
+          { id: "nU4OUMc3ToY", title: "The Most Wonderful Time With Family", dur: "8 min" },
+          { id: "vfAk9ewBhAw", title: "Happiness Is a Snow Day", dur: "2 min" },
+          { id: "N5Dv997KKrU", title: "Fun & Laughter — Snoopy Winter", dur: "3 min" },
+          { id: "EuKWcYw8_mQ", title: "Snoopy & The Big Celebration", dur: "6 min" },
+          { id: "QF_HxpwthKY", title: "Cozy Winter Ambiance", dur: "2 hr" }
+        ];
+        var screen = document.getElementById('snoopyScreen');
+        var nowEl = document.getElementById('snoopyNow');
+        var guideEl = document.getElementById('snoopyGuide');
+        if (!screen || !nowEl || !guideEl) return;
+        var current = 0, playing = false;
+        function renderGuide() {
+          guideEl.innerHTML = lineup.map(function (c, i) {
+            return '<button type="button" data-i="' + i + '"' + (i === current ? ' class="on"' : '') + '><span class="ch">' + (60 + i) + '</span><span>' + c.title + (i === current ? ' · ON NOW' : '') + '</span><span class="yr">' + c.dur + '</span></button>';
+          }).join('');
+          guideEl.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () { tune(parseInt(b.getAttribute('data-i'), 10), true); });
+          });
+        }
+        function tune(index, autoplay) {
+          current = (index + lineup.length) % lineup.length;
+          var c = lineup[current];
+          var next = lineup[(current + 1) % lineup.length];
+          nowEl.innerHTML = '🐾 <strong>CH ' + (60 + current) + ' · Now on:</strong> ' + c.title + ' (' + c.dur + ')<br>Up next: ' + next.title;
+          renderGuide();
+          if (autoplay || playing) {
+            playing = true;
+            screen.innerHTML = '';
+            var frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + c.id + '?autoplay=1&rel=0';
+            frame.title = c.title + ' - official Snoopy video';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.allowFullscreen = true;
+            frame.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0;';
+            screen.appendChild(frame);
+          } else {
+            screen.innerHTML = '<button type="button" id="snoopyPlay" aria-label="Play ' + c.title + '" style="position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; cursor:pointer; background:#000;">' +
+              '<img src="https://i.ytimg.com/vi/' + c.id + '/hqdefault.jpg" alt="" style="width:100%; height:100%; object-fit:cover; display:block; opacity:.92;">' +
+              '<span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:50%; background:rgba(194,47,47,.94); color:#fff; font-size:30px; line-height:72px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.4);">▶</span></button>';
+            document.getElementById('snoopyPlay').addEventListener('click', function () { tune(current, true); });
+          }
+        }
+        tune(0, false);
+        document.getElementById('snoopyNext').addEventListener('click', function () { tune(current + 1, false); });
+        document.getElementById('snoopyPrev').addEventListener('click', function () { tune(current - 1, false); });
+        var guideBtn = document.getElementById('snoopyGuideBtn');
+        guideBtn.addEventListener('click', function () {
+          var open = guideEl.classList.toggle('open');
+          guideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.getElementById('snoopyFull').addEventListener('click', function () {
           if (screen.requestFullscreen) screen.requestFullscreen();
         });
       })();
