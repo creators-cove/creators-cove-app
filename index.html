@@ -174,6 +174,30 @@
         outline-offset: -2px;
       }
 
+
+      /* Saturday Morning cartoon channel */
+      .cartoon-remote { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .cartoon-remote button {
+        flex:1 1 70px; min-height:48px; border:0; border-radius:12px; cursor:pointer;
+        background:linear-gradient(180deg,#14607f,#0b3d54); color:#fff;
+        font-family:Fredoka,sans-serif; font-weight:700; font-size:.95rem; letter-spacing:.03em;
+        box-shadow:0 3px 8px rgba(4,40,56,.25);
+      }
+      .cartoon-remote button:active { transform:translateY(1px); }
+      .cartoon-now { margin-top:12px; font-size:.95rem; line-height:1.45; color:var(--text-muted); }
+      .cartoon-now strong { color:inherit; }
+      .cartoon-guide { display:none; margin-top:12px; border-radius:14px; overflow:hidden; border:1px solid rgba(11,61,84,.18); }
+      .cartoon-guide.open { display:block; }
+      .cartoon-guide button {
+        display:flex; width:100%; gap:10px; align-items:center; text-align:left; cursor:pointer;
+        padding:12px 14px; border:0; border-bottom:1px solid rgba(11,61,84,.12);
+        background:#f4fbfe; color:#123c4d; font-size:.95rem; line-height:1.35;
+      }
+      .cartoon-guide button:last-child { border-bottom:0; }
+      .cartoon-guide button.on { background:#fff3c4; font-weight:700; }
+      .cartoon-guide .ch { flex:0 0 34px; font-family:Fredoka,sans-serif; font-weight:700; color:#0b5a74; }
+      .cartoon-guide .yr { margin-left:auto; color:#5b7c8a; font-size:.85rem; white-space:nowrap; }
+
       .video-caption {
         font-size: 0.85rem;
         color: var(--text-muted);
@@ -449,7 +473,25 @@
           <div style="margin:4px 0 6px; padding:22px 16px; border-radius:20px; text-align:center; background:radial-gradient(120% 160% at 50% -20%, #2a9db8 0%, #0d5a74 55%, #083a4e 100%); border:3px solid #ffc93c; box-shadow:0 10px 24px rgba(4,40,56,.35);">
             <div style="display:inline-block; padding:3px 12px; border-radius:999px; background:#c22f2f; color:#fff; font-family:Fredoka,sans-serif; font-weight:700; font-size:.8rem; letter-spacing:.14em;">● ON AIR</div>
             <div style="font-family:Fredoka,sans-serif; font-weight:700; font-size:2.3rem; color:#ffc93c; margin-top:8px;">📺 Cove TV</div>
-            <p style="color:#eaf7fb; margin:6px auto 2px; max-width:420px; line-height:1.45;">Original shows starring Kim, Trish, Glenda and Gladys — filmed at the Salty Canvas and shown only here. You won't find them anywhere but the Cove.</p>
+            <p style="color:#eaf7fb; margin:6px auto 2px; max-width:420px; line-height:1.45;">Original shows starring Kim, Trish, Glenda and Gladys — filmed at the Salty Canvas — plus our Saturday Morning classic cartoon channel.</p>
+          </div>
+
+          <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">📺 SATURDAY MORNING AT THE COVE — <span style="color:#eaf7fb; font-weight:600;">classic cartoon channel</span></div>
+          <div class="card">
+            <h3>📺 The Cartoon Channel</h3>
+            <p>Always on, just like Saturday morning used to be. Tap play and you tune in right in the middle of whatever cartoon is on. Flip with CH − / CH +, or open the Guide and pick one.</p>
+            <div class="video-container" id="cartoonScreen" style="aspect-ratio: 4 / 3;">
+              <video id="cartoonVideo" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="cartoon-now" id="cartoonNow" aria-live="polite">Tuning in…</div>
+            <div class="cartoon-remote">
+              <button type="button" id="cartoonPrev">CH −</button>
+              <button type="button" id="cartoonNext">CH +</button>
+              <button type="button" id="cartoonGuideBtn" aria-expanded="false">Guide</button>
+              <button type="button" id="cartoonFull">Fullscreen</button>
+            </div>
+            <div class="cartoon-guide" id="cartoonGuide" aria-label="Cartoon channel guide"></div>
+            <p class="video-caption">Public-domain classic cartoons, streaming from the Internet Archive. The lineup loops all day — come back later and something else will be on.</p>
           </div>
           <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">👋 WELCOME TO THE COVE — <span style="color:#eaf7fb; font-weight:600;">the welcome series</span></div>
                     <div class="card">
@@ -874,6 +916,84 @@
         item.addEventListener('click', function () { switchTab(item.getAttribute('data-tab'), item); });
       });
 
+
+
+      // Saturday Morning cartoon channel: shared-clock lineup, join in progress
+      (function () {
+        var lineup = [
+          { title: "Falling Hare", who: "Bugs Bunny", year: 1943, dur: 507, src: "https://archive.org/download/FallenHeir/fallen_512kb.mp4" },
+          { title: "A Corny Concerto", who: "Bugs Bunny, Daffy Duck & Elmer Fudd", year: 1943, dur: 478, src: "https://archive.org/download/ACornyConcerto1943BugsBunny/ACornyConcerto1943BugsBunnyDaffyDuckElmerFudd-m735o_eewgg.mp4" },
+          { title: "The Dover Boys at Pimento University", who: "Merrie Melodies", year: 1942, dur: 538, src: "https://archive.org/download/MERRIEMELODIESTheDoverBoys1942/MERRIE%20MELODIES%20-%20The%20Dover%20Boys%20(1942).mp4" },
+          { title: "A Tale of Two Kitties", who: "early Tweety", year: 1942, dur: 394, src: "https://archive.org/download/ATaleOfTwoKitties1942YouTube/A%20Tale%20of%20Two%20Kitties%20(1942)%20-%20YouTube.mp4" },
+          { title: "Porky's Railroad", who: "Porky Pig", year: 1937, dur: 418, src: "https://archive.org/download/PorkysRailroad_48/1937-porkyPig-PorkysRailroad.mp4" },
+          { title: "Pantry Panic", who: "Woody Woodpecker", year: 1941, dur: 412, src: "https://archive.org/download/woody_woodpecker_pantry_panic/woody_woodpecker_pantry_panic_512kb.mp4" },
+          { title: "Minnie the Moocher", who: "Betty Boop & Cab Calloway", year: 1932, dur: 466, src: "https://archive.org/download/bb_minnie_the_moocher/bb_minnie_the_moocher_512kb.mp4" },
+          { title: "Snow-White", who: "Betty Boop", year: 1933, dur: 424, src: "https://archive.org/download/bb_snow_white/bb_snow_white_512kb.mp4" },
+          { title: "Popeye the Sailor Meets Sindbad the Sailor", who: "Popeye color special", year: 1936, dur: 993, src: "https://archive.org/download/POPEYEMeetsSindbadTheSailor1936/POPEYE%20meets%20Sindbad%20The%20Sailor%20(1936).mp4" },
+          { title: "The Friendly Ghost", who: "the first Casper cartoon", year: 1945, dur: 560, src: "https://archive.org/download/TheFriendlyGhost/TheFriendlyGhost_512kb.mp4" },
+          { title: "There's Good Boos To-Night", who: "Casper", year: 1948, dur: 525, src: "https://archive.org/download/noveltoon_casper_tfg_theres_good_boos_tonight/noveltoon_casper_tfg_theres_good_boos_tonight_512kb.mp4" },
+          { title: "The Skeleton Dance", who: "Silly Symphony", year: 1929, dur: 331, src: "https://archive.org/download/the-skeleton-dance-1929/The%20Skeleton%20Dance%20(1929).mp4" },
+          { title: "Steamboat Willie", who: "early Mickey Mouse", year: 1928, dur: 467, src: "https://archive.org/download/steamboat-willie-mickey/01%20-%20Steamboat%20Willie.mp4" }
+        ];
+        var video = document.getElementById('cartoonVideo');
+        var nowEl = document.getElementById('cartoonNow');
+        var guideEl = document.getElementById('cartoonGuide');
+        if (!video || !nowEl || !guideEl) return;
+        var total = lineup.reduce(function (a, c) { return a + c.dur; }, 0);
+        var current = 0;
+
+        function onNow() {
+          var pos = Math.floor(Date.now() / 1000) % total;
+          for (var i = 0; i < lineup.length; i++) {
+            if (pos < lineup[i].dur) return { index: i, offset: pos };
+            pos -= lineup[i].dur;
+          }
+          return { index: 0, offset: 0 };
+        }
+        function label(c) { return c.title + ' (' + c.year + ') — ' + c.who; }
+        function renderGuide() {
+          guideEl.innerHTML = lineup.map(function (c, i) {
+            return '<button type="button" data-i="' + i + '"' + (i === current ? ' class="on"' : '') + '><span class="ch">' + (i + 2) + '</span><span>' + label(c) + (i === current ? ' · ON NOW' : '') + '</span><span class="yr">' + Math.round(c.dur / 60) + ' min</span></button>';
+          }).join('');
+          guideEl.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () { tune(parseInt(b.getAttribute('data-i'), 10), 0, true); });
+          });
+        }
+        function tune(index, offset, autoplay) {
+          current = (index + lineup.length) % lineup.length;
+          var c = lineup[current];
+          var next = lineup[(current + 1) % lineup.length];
+          nowEl.innerHTML = '📺 <strong>CH ' + (current + 2) + ' · Now on:</strong> ' + label(c) + '<br>Up next: ' + label(next);
+          renderGuide();
+          video.src = c.src;
+          video.load();
+          if (offset > 5) {
+            video.addEventListener('loadedmetadata', function seekOnce() {
+              video.removeEventListener('loadedmetadata', seekOnce);
+              try { video.currentTime = Math.min(offset, Math.max(0, (video.duration || c.dur) - 2)); } catch (e) {}
+            });
+          }
+          if (autoplay) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+        }
+        var start = onNow();
+        tune(start.index, start.offset, false);
+        document.getElementById('cartoonNext').addEventListener('click', function () { tune(current + 1, 0, true); });
+        document.getElementById('cartoonPrev').addEventListener('click', function () { tune(current - 1, 0, true); });
+        var guideBtn = document.getElementById('cartoonGuideBtn');
+        guideBtn.addEventListener('click', function () {
+          var open = guideEl.classList.toggle('open');
+          guideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.getElementById('cartoonFull').addEventListener('click', function () {
+          var screen = document.getElementById('cartoonScreen');
+          if (screen.requestFullscreen) screen.requestFullscreen();
+          else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+        video.addEventListener('ended', function () { tune(current + 1, 0, true); });
+        video.addEventListener('error', function () {
+          nowEl.innerHTML = 'That cartoon did not load. Tap <strong>CH +</strong> for the next one.';
+        }, true);
+      })();
 
       // Rainbow Land lobby: shell balance + category chips
       (function () {
