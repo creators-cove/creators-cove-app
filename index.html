@@ -493,6 +493,19 @@
             <div class="cartoon-guide" id="cartoonGuide" aria-label="Cartoon channel guide"></div>
             <p class="video-caption">Public-domain classic cartoons, streaming from the Internet Archive. The lineup loops all day — come back later and something else will be on.</p>
           </div>
+
+          <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">🎨 PAINT ALONG — <span style="color:#eaf7fb; font-weight:600;">tutorials to paint with</span></div>
+          <div class="card">
+            <h3>⛄ Winter Snowman Scene — Easy Acrylic Painting</h3>
+            <p>A paint-along tutorial from <strong>Laura's Beating Art</strong> on YouTube. Tap the picture and it plays right here in Cove TV — grab your paints and follow along. (About 1 hour 7 minutes.)</p>
+            <div class="video-container" id="paintScreen">
+              <button type="button" id="paintPlay" aria-label="Play Winter Snowman Scene tutorial" style="position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; cursor:pointer; background:#000;">
+                <img src="https://i.ytimg.com/vi/RZyVAkl5A1k/hqdefault.jpg" alt="" style="width:100%; height:100%; object-fit:cover; display:block; opacity:.92;">
+                <span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:50%; background:rgba(194,47,47,.94); color:#fff; font-size:30px; line-height:72px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.4);">▶</span>
+              </button>
+            </div>
+            <p class="video-caption">🎨 Tutorial by <a href="https://youtube.com/@laurasbeatingart" target="_blank" rel="noopener">Laura's Beating Art</a> on YouTube — playing through YouTube's own player, so she keeps her views. Finished yours? Show it off in the group!</p>
+          </div>
           <div style="margin:20px 0 10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,#0b3d54,#14607f); color:#ffc93c; font-family:Fredoka,sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;">👋 WELCOME TO THE COVE — <span style="color:#eaf7fb; font-weight:600;">the welcome series</span></div>
                     <div class="card">
             <h3>👋 This Week's Welcome</h3>
@@ -993,6 +1006,22 @@
         video.addEventListener('error', function () {
           nowEl.innerHTML = 'That cartoon did not load. Tap <strong>CH +</strong> for the next one.';
         }, true);
+      })();
+
+
+      // Paint Along test: click-to-load YouTube embed (keeps the app light)
+      (function () {
+        var btn = document.getElementById('paintPlay');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var frame = document.createElement('iframe');
+          frame.src = 'https://www.youtube-nocookie.com/embed/RZyVAkl5A1k?autoplay=1&rel=0';
+          frame.title = 'Winter Snowman Scene - Easy Acrylic Painting by Laura\'s Beating Art';
+          frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          frame.allowFullscreen = true;
+          frame.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0;';
+          btn.replaceWith(frame);
+        });
       })();
 
       // Rainbow Land lobby: shell balance + category chips
